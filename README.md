@@ -79,4 +79,5 @@ Ver [LANZAMIENTO.md](LANZAMIENTO.md) (qué falta: contacto en `web/config.js`, n
 - [DONACIONES.md](DONACIONES.md): qué hace y qué no la página de donaciones.
 - [MAPA.md](MAPA.md): datos, privacidad y verificación del mapa.
 - [LANZAMIENTO.md](LANZAMIENTO.md): decisiones pendientes y rutina mensual.
+- [MARKETING.md](MARKETING.md): análisis de mercado, mensajes por canal, guiones de videos y plan de 30 días.
 - [IDEAS.md](IDEAS.md): la investigación original de ideas sobre la API del INDEC.
