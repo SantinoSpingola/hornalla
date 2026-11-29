@@ -2,6 +2,7 @@
 import "../estilo.css";
 import "../sitio.css";
 import "./extras.css";
+import "./herramienta.css";
 
 // App instalable y disponible sin conexión (service worker). No envía datos.
 import "./lib/pwa.js";

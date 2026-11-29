@@ -289,10 +289,7 @@ function Presupuesto({ c, mes, setMes, irA }) {
         <p>Anotá lo que entra y lo que sale. Lo comparamos con lo que cuesta alimentar a tu grupo para que veas hasta cuándo alcanza.</p>
       </div>
 
-      <div className="row-end" style={{ marginBottom: 20 }}>
-        <div className="field"><label htmlFor="mesPres">Mes</label><input id="mesPres" className="input" type="month" style={{ maxWidth: 200 }} value={mes} onChange={(ev) => { if (mesValido(ev.target.value)) setMes(ev.target.value); }} /></div>
-        <button type="button" className="btn" onClick={() => { descargarTexto("hornalla-" + mes + ".csv", O.aCSV(store.leer(), mes), "text/csv"); toast("Planilla descargada."); }}>Descargar planilla (CSV)</button>
-      </div>
+      <BarraMes mes={mes} setMes={setMes} extra={<button type="button" className="btn" onClick={() => { descargarTexto("hornalla-" + mes + ".csv", O.aCSV(store.leer(), mes), "text/csv"); toast("Planilla descargada."); }}>Descargar planilla (CSV)</button>} />
 
       {!hay && <div className="callout warn" style={{ marginBottom: 20 }}>Todavía no cargaste personas, así que no hay un costo estimado para comparar. <a href="#calcular" onClick={(ev) => { ev.preventDefault(); irA("calcular"); }}>Cargalas en Calcular</a>.</div>}
 
@@ -458,6 +455,8 @@ function Despensa({ mes, setMes }) {
 
       <datalist id="alimentosConocidos">{nombres.map((n) => <option key={n} value={n} />)}</datalist>
 
+      <BarraMes mes={mes} setMes={setMes} />
+
       <FormMovimiento mes={mes} setMes={setMes} />
 
       <div className="grid-2" style={{ marginTop: 20 }}>
@@ -485,7 +484,7 @@ function Despensa({ mes, setMes }) {
 
         <aside className="stack">
           <div className="card">
-            <div className="row" style={{ justifyContent: "space-between" }}><h2 style={{ margin: 0 }}>Movimientos del mes</h2><div className="field"><label className="visually-hidden" htmlFor="mesDes">Mes</label><input id="mesDes" className="input" type="month" style={{ minHeight: 38 }} value={mes} onChange={(ev) => { if (mesValido(ev.target.value)) setMes(ev.target.value); }} /></div></div>
+            <h2>Movimientos del mes</h2>
             <div className="days" style={{ marginTop: 12 }}>
               {!movs.length && <p className="empty">Sin movimientos este mes.</p>}
               {movs.map((m) => <Movimiento key={m.id} m={m} onQuitar={() => quitarMovimiento(m)} />)}
@@ -636,6 +635,8 @@ function Comidas({ mes, setMes }) {
         <p>Cargá tus recetas con sus ingredientes reales, anotá qué cocinás y la herramienta calcula cuánto necesitás y qué falta comprar. Las cantidades son las tuyas, no una recomendación nutricional.</p>
       </div>
 
+      <BarraMes mes={mes} setMes={setMes} />
+
       <div className="grid-2">
         <div className="stack">
           {editando === "nueva" ? <FormReceta onListo={() => setEditando(null)} /> : editando ? <FormReceta key={editando.id} inicial={editando} onListo={() => setEditando(null)} /> : null}
@@ -684,7 +685,7 @@ function Comidas({ mes, setMes }) {
 
         <aside className="stack">
           <div className="card">
-            <div className="row" style={{ justifyContent: "space-between" }}><h2 style={{ margin: 0 }}>Comidas del mes</h2><div className="field"><label className="visually-hidden" htmlFor="mesCom">Mes</label><input id="mesCom" className="input" type="month" style={{ minHeight: 38 }} value={mes} onChange={(ev) => { if (mesValido(ev.target.value)) setMes(ev.target.value); }} /></div></div>
+            <h2>Comidas del mes</h2>
             {!comidasMes.length && <p className="empty" style={{ marginTop: 12 }}>Sin comidas anotadas este mes.</p>}
             <ul className="days" style={{ marginTop: 12 }}>
               {comidasMes.map((c) => (
@@ -793,7 +794,7 @@ function Raciones({ c, mes, setMes }) {
             </div>
           </div>
           <div className="card">
-            <div className="row" style={{ justifyContent: "space-between" }}><h2 style={{ margin: 0 }}>Días del mes</h2><div className="field"><label className="visually-hidden" htmlFor="mesRac">Mes</label><input id="mesRac" className="input" type="month" style={{ minHeight: 38 }} value={mes} onChange={(ev) => { if (mesValido(ev.target.value)) setMes(ev.target.value); }} /></div></div>
+            <h2>Días del mes</h2>
             <div className="days" style={{ marginTop: 12 }}>
               {!dias.length && <p className="empty">Sin raciones cargadas este mes.</p>}
               {dias.map((f) => {
@@ -1059,6 +1060,19 @@ function Compartir({ c, mes, version, onCambioTotal }) {
 }
 
 /* ───────── aviso de prueba ───────── */
+/** Barra de mes compartida: el mismo control en el mismo lugar en todas las secciones que trabajan por mes. */
+function BarraMes({ mes, setMes, extra }) {
+  return (
+    <div className="barra-mes">
+      <div className="field">
+        <label htmlFor="mesActivo">Mes de trabajo</label>
+        <input id="mesActivo" className="input" type="month" value={mes} onChange={(ev) => { if (mesValido(ev.target.value)) setMes(ev.target.value); }} />
+      </div>
+      {extra}
+    </div>
+  );
+}
+
 function BannerPiloto() {
   if (!PILOTO) return null;
   const cuerpo = ["Hola, probé Hornalla.", "", "Lo que me sirvió:", "", "Lo que no me sirvió o no entendí:", "", "Lo que me faltó:", ""].join("\n");

@@ -1,0 +1,94 @@
+/*
+ * Capa visual de la herramienta (body.con-nav). Va DESPUÉS de estilo.css y solo cambia forma de las
+ * piezas: esquinas redondeadas, acento naranja fuego de la marca (rellenos; para texto usa un naranja
+ * más oscuro que cumple contraste), listas que escalan (scroll), pastillas y foco más visible.
+ * La lógica y el modo oscuro automático de estilo.css quedan intactos.
+ */
+
+body.con-nav {
+  --accent: #ec6a3d;        /* rellenos: botón primario, barras, foco */
+  --on-accent: #1a0d06;     /* texto sobre naranja */
+  --acento-texto: #bd4c20;  /* naranja legible para texto (enlaces, títulos de sección) */
+  --radio: 18px;
+  --radio-in: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  body.con-nav { --acento-texto: #f08a5f; }
+}
+
+/* ───────── Piezas redondeadas ───────── */
+body.con-nav .card,
+body.con-nav .panel,
+body.con-nav .stat,
+body.con-nav .callout,
+body.con-nav .table-wrap { border-radius: var(--radio); }
+body.con-nav .input,
+body.con-nav .select { border-radius: var(--radio-in); }
+body.con-nav .btn { border-radius: 999px; }
+body.con-nav .toast { border-radius: 999px; }
+body.con-nav .stepper { border-radius: var(--radio-in); }
+
+/* El acento en texto usa el tono legible */
+body.con-nav a { color: var(--acento-texto); }
+body.con-nav .eyebrow { color: var(--acento-texto); }
+body.con-nav details.help summary { color: var(--acento-texto); }
+body.con-nav :focus-visible { outline-color: var(--accent); }
+
+/* Números y barras */
+body.con-nav .bar > i { background: var(--accent); }
+body.con-nav .bar { border-radius: 999px; }
+body.con-nav .stat { border-top: 0; }
+body.con-nav .stat .v { font-variant-numeric: tabular-nums lining-nums; }
+
+/* Tablas: encabezado pegajoso ya existe; filas más aireadas y redondeadas */
+body.con-nav .table th, body.con-nav .table td { border-bottom: 1px solid var(--line); }
+body.con-nav .table thead th { border-radius: 0; }
+
+/* Listas largas (raciones por día, movimientos de despensa, comidas): que escalen con scroll */
+body.con-nav .days { max-height: 360px; overflow-y: auto; overscroll-behavior: contain; border-radius: var(--radio-in); }
+body.con-nav .day { border-radius: var(--radio-in); }
+body.con-nav .day:hover { background: var(--surface-2); }
+
+/* Recetas */
+body.con-nav .recetas { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; max-height: 420px; overflow-y: auto; overscroll-behavior: contain; }
+body.con-nav .receta { border: 1px solid var(--line); border-radius: var(--radio-in); padding: 12px 14px; background: var(--surface); }
+
+/* ───────── Barra de mes compartida ───────── */
+.barra-mes {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3);
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radio);
+  margin-bottom: 20px;
+}
+.barra-mes .field { display: flex; align-items: center; gap: 10px; margin: 0; flex: 1 1 auto; }
+.barra-mes .field label { margin: 0; white-space: nowrap; }
+.barra-mes .input { min-height: 38px; max-width: 190px; }
+
+/* ───────── Navegación ───────── */
+/* Celular: ahora son 6 secciones → 6 columnas compactas, con scroll si no entran */
+body.con-nav .side-list { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (max-width: 959px) {
+  body.con-nav .side-list { overflow-x: auto; }
+  body.con-nav .nav-item { padding: 8px 2px 10px; gap: 4px; }
+  body.con-nav .nav-item span { font-size: .6875rem; }
+  body.con-nav .nav-item svg { width: 20px; height: 20px; }
+}
+/* Escritorio: ítems redondeados y marcador naranja a la izquierda */
+@media (min-width: 960px) {
+  body.con-nav .nav-item { border-radius: var(--radio-in); margin: 1px 8px; }
+  body.con-nav .nav-item::before { left: 0; right: auto; top: 8px; bottom: 8px; width: 3px; height: auto; transform: scaleY(0); }
+  body.con-nav .nav-item[aria-selected="true"]::before,
+  body.con-nav .nav-item[aria-current="page"]::before { transform: scaleY(1); }
+}
+
+/* Botón primario: naranja de la marca con texto oscuro */
+body.con-nav .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+body.con-nav .btn-primary:hover { background: var(--fuego-hover, #e05b2d); border-color: var(--fuego-hover, #e05b2d); }
+body.con-nav .btn-quiet:hover { background: var(--surface-2); }
+
+/* Impresión: sin bordes redondos raros */
+@media print {
+  body.con-nav .card, body.con-nav .table-wrap, body.con-nav .stat { border-radius: 0; }
+}

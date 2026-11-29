@@ -69,8 +69,8 @@ Y para aplicarlo, el mismo comando con `--aplicar`. Después reescribir este arc
 - **Herramienta (app):** institucional, sobria y simple. Esquinas rectas, bordes de 1 px, sin sombras ni texturas, una sola tipografía, un único color de acento y modo oscuro automático. Navegación en barra lateral (escritorio) o barra inferior (celular). Los movimientos son breves (120–260 ms), solo dan feedback o ubican al usuario, y se apagan con «reducir movimiento».
 
 - **Colores del sitio público:** papel `#DFE0D8` · página `#FFFFFF` · texto `#161810` · gris `#5D6252` · línea `#E3E5D8` · tinta `#121408` (paneles oscuros, texto `#F2F4E8` / suave `#A8AD9A`) · acento naranja fuego `#EC6A3D`. Siempre claro, aunque el sistema pida modo oscuro.
-- **Colores de la herramienta (claro):** fondo `#F3F4F6` · superficie `#FFFFFF` · texto `#11151C` · gris `#586172` · línea `#E1E4EA` · acento verde petróleo `#0B6E5F` (con texto blanco: 6,2:1) · barra lateral `#12161D`. La llama naranja `#EC6A3D` vive solo en el logo y en el indicador de la sección activa.
-- **Colores de la herramienta (oscuro):** fondo `#0D1015` · superficie `#151A21` · texto `#ECEFF4` · acento `#3FB59F`.
+- **Colores de la herramienta (claro):** fondo #F3F4F6 · superficie #FFFFFF · texto #11151C · gris #586172 · línea #E1E4EA · acento naranja fuego #EC6A3D (con texto #1A0D06: 6,1:1) · barra lateral #12161D.
+- **Colores de la herramienta (oscuro):** fondo #0D1015 · superficie #151A21 · texto #ECEFF4 · acento naranja #EC6A3D con texto oscuro.
 - **Tipografía:** **Public Sans** (Google Fonts) en toda la interfaz, con cifras tabulares. Ya no hay serif.
 - **Logo:** la fogata ilustrada (`web/public/logo.png`, recortada de la animación) y «Hornalla» en Public Sans negrita. El favicon es `web/public/favicon.png`. La fogata animada de la portada es `web/public/fogata.webm` (VP9 con transparencia, 700×520, sin audio) con `fogata-poster.png` de respaldo. Las tarjetas para compartir también dibujan la fogata. El aro con llama de antes ya no se usa.
 - **El acento se usa poco:** la cifra principal, el botón primario y los destacados. Todo lo demás es neutro.
