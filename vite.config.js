@@ -43,6 +43,8 @@ export default defineConfig({
       input: {
         index: resolve(web, "index.html"),
         herramienta: resolve(web, "herramienta.html"),
+        entrar: resolve(web, "entrar.html"),
+        cuenta: resolve(web, "cuenta.html"),
         mapa: resolve(web, "mapa.html"),
         donar: resolve(web, "donar.html"),
         instructivo: resolve(web, "instructivo.html"),

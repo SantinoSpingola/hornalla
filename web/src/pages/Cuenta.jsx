@@ -1,0 +1,93 @@
+import { useCallback, useEffect, useState } from "react";
+import { useSesion } from "../hooks/useSesion.js";
+import { supabase, mensajeError } from "../lib/supabase.js";
+import { organizacionActiva, fijarOrganizacionActiva } from "../lib/organizacionActiva.js";
+import { vincular, desvincular, resumenLocal, resumenRemoto } from "../lib/sincronizar.js";
+
+const roles = { admin: "Administración", editor: "Edición", lectura: "Lectura" };
+function cantidad(resumen) {
+  if (typeof resumen === "number") return resumen;
+  if (!resumen || typeof resumen !== "object") return 0;
+  if (typeof resumen.total === "number") return resumen.total;
+  return Object.values(resumen).reduce((s, v) => s + (typeof v === "number" ? v : 0), 0);
+}
+function SelectRol({ value, onChange, label }) {
+  return <label>{label}<select value={value} onChange={onChange}>{Object.entries(roles).map(([id, nombre]) => <option key={id} value={id}>{nombre}</option>)}</select></label>;
+}
+export default function Cuenta() {
+  const { usuario, cargando } = useSesion();
+  const [orgs, setOrgs] = useState([]); const [seleccion, setSeleccion] = useState("");
+  const [equipo, setEquipo] = useState([]); const [invitaciones, setInvitaciones] = useState([]);
+  const [apodo, setApodo] = useState(""); const [nombre, setNombre] = useState(""); const [codigo, setCodigo] = useState("");
+  const [rolInv, setRolInv] = useState("editor"); const [confirmacion, setConfirmacion] = useState("");
+  const [borrarLocal, setBorrarLocal] = useState(false); const [eleccion, setEleccion] = useState(null);
+  const [aviso, setAviso] = useState(""); const [ocupado, setOcupado] = useState(false);
+  const org = orgs.find(o => o.org_id === seleccion);
+  const cargar = useCallback(async () => {
+    const [m, p] = await Promise.all([
+      supabase.from("miembros").select("org_id, rol, organizaciones(id, nombre)").eq("usuario_id", usuario.id),
+      supabase.from("perfiles").select("apodo").eq("id", usuario.id).single(),
+    ]);
+    if (m.error) throw m.error; if (p.error) throw p.error;
+    setOrgs(m.data || []); setApodo(p.data?.apodo || "");
+    setSeleccion(anterior => m.data?.some(o => o.org_id === anterior) ? anterior : (m.data?.[0]?.org_id || ""));
+  }, [usuario?.id]);
+  useEffect(() => {
+    if (!cargando && !usuario) location.replace("entrar.html");
+    if (usuario) cargar().catch(e => setAviso(mensajeError(e)));
+  }, [cargando, usuario?.id, cargar]);
+  const cargarEquipo = useCallback(async () => {
+    if (!org || org.rol !== "admin") { setEquipo([]); setInvitaciones([]); return; }
+    const [m, i] = await Promise.all([
+      supabase.from("miembros").select("usuario_id, rol").eq("org_id", org.org_id),
+      supabase.from("invitaciones").select("id, codigo, rol, usos, usos_max, vence_en").eq("org_id", org.org_id).order("vence_en", { ascending: false }),
+    ]);
+    if (m.error) throw m.error; if (i.error) throw i.error;
+    const ids = (m.data || []).map(x => x.usuario_id);
+    const p = ids.length ? await supabase.from("perfiles").select("id, apodo").in("id", ids) : { data: [] };
+    if (p.error) throw p.error;
+    setEquipo((m.data || []).map(x => ({ ...x, apodo: p.data?.find(y => y.id === x.usuario_id)?.apodo })));
+    setInvitaciones(i.data || []);
+  }, [org?.org_id, org?.rol]);
+  useEffect(() => { cargarEquipo().catch(e => setAviso(mensajeError(e))); }, [cargarEquipo]);
+  async function ejecutar(fn, mensaje = "") {
+    setAviso(""); setOcupado(true);
+    try { await fn(); if (mensaje) setAviso(mensaje); } catch (e) { setAviso(mensajeError(e)); } finally { setOcupado(false); }
+  }
+  async function rpc(nombreRpc, args) { const r = await supabase.rpc(nombreRpc, args); if (r.error) throw r.error; return r.data; }
+  async function desvincularSiActiva(id, borrar = false) {
+    if (!id || organizacionActiva()?.orgId === id) { await desvincular({ borrarLocal: borrar }); fijarOrganizacionActiva(null); }
+  }
+  async function usar(o) {
+    const [local, remoto] = await Promise.all([resumenLocal(), resumenRemoto(o.org_id)]);
+    const l = cantidad(local), r = cantidad(remoto);
+    if (l && r) setEleccion({ org: o, local: l, remoto: r });
+    else await aplicar(o, r ? "bajar" : "subir");
+  }
+  async function aplicar(o, modo) {
+    await vincular(o.org_id, modo);
+    fijarOrganizacionActiva({ orgId: o.org_id, usuarioId: usuario.id, nombre: o.organizaciones?.nombre, rol: o.rol });
+    location.assign("herramienta.html");
+  }
+  if (cargando || !usuario) return <main className="cuenta-pagina"><p>Abriendo tu cuenta…</p></main>;
+  return <main className="cuenta-pagina">
+    <header className="cuenta-cabecera"><a className="cuenta-marca" href="herramienta.html">Hornalla</a><a href="herramienta.html">Volver a la herramienta</a></header>
+    <h1>Mi cuenta</h1><p>Administrá tus organizaciones y este dispositivo.</p>
+    <p role="status" aria-live="polite" className="cuenta-aviso">{aviso}</p>
+    <section className="cuenta-tarjeta"><h2>Tus organizaciones</h2>
+      {orgs.length === 0 ? <p>Todavía no pertenecés a ninguna organización.</p> : <ul className="cuenta-lista">{orgs.map(o => <li key={o.org_id}><div><strong>{o.organizaciones?.nombre}</strong><br /><span>{roles[o.rol]}{organizacionActiva()?.orgId === o.org_id ? " · En este dispositivo" : ""}</span></div><div className="cuenta-acciones"><button disabled={ocupado} onClick={() => ejecutar(() => usar(o))}>Usar en este dispositivo</button><button onClick={() => { setSeleccion(o.org_id); setConfirmacion(""); }}>Administrar</button></div></li>)}</ul>}
+      {eleccion && <div className="cuenta-recuadro"><h3>¿Qué datos querés usar?</h3><p>Hay {eleccion.local} registros en este dispositivo y {eleccion.remoto} en la nube. Si elegís los de la nube, primero se descarga una copia de los datos de este dispositivo.</p><div className="cuenta-acciones">{[["combinar", "Combinar"], ["bajar", "Usar los de la nube"], ["subir", "Subir los de este dispositivo"]].map(([modo, texto]) => <button key={modo} disabled={ocupado} onClick={() => ejecutar(() => aplicar(eleccion.org, modo))}>{texto}</button>)}<button onClick={() => setEleccion(null)}>Cancelar</button></div></div>}
+      <div className="cuenta-columnas"><form onSubmit={e => { e.preventDefault(); ejecutar(async () => { await rpc("crear_organizacion", { p_nombre: nombre.trim() }); setNombre(""); await cargar(); }, "Organización creada."); }}><h3>Crear organización</h3><label>Nombre<input required maxLength={100} value={nombre} onChange={e => setNombre(e.target.value)} /></label><button className="cuenta-primario" disabled={ocupado}>Crear</button></form>
+      <form onSubmit={e => { e.preventDefault(); ejecutar(async () => { await rpc("unirse_con_codigo", { p_codigo: codigo }); setCodigo(""); await cargar(); }, "Te uniste a la organización."); }}><h3>Unirme con un código</h3><label>Código de invitación<input required value={codigo} onChange={e => setCodigo(e.target.value)} /></label><button disabled={ocupado}>Unirme</button></form></div>
+    </section>
+    {org && <section className="cuenta-tarjeta"><h2>{org.organizaciones?.nombre}</h2><p>Tu rol: {roles[org.rol]}.</p>
+      {org.rol === "admin" && <><h3>Equipo</h3><ul className="cuenta-lista">{equipo.map(m => <li key={m.usuario_id}><strong>{m.apodo || "Sin apodo"}{m.usuario_id === usuario.id ? " (vos)" : ""}</strong><SelectRol label="Rol" value={m.rol} onChange={e => ejecutar(async () => { const r = await supabase.from("miembros").update({ rol: e.target.value }).eq("org_id", org.org_id).eq("usuario_id", m.usuario_id); if (r.error) throw r.error; await cargar(); await cargarEquipo(); }, "Rol actualizado.")} /><button disabled={ocupado} onClick={() => { if (window.confirm("¿Querés sacar a esta persona de la organización?")) ejecutar(async () => { const r = await supabase.from("miembros").delete().eq("org_id", org.org_id).eq("usuario_id", m.usuario_id); if (r.error) throw r.error; if (m.usuario_id === usuario.id) await desvincularSiActiva(org.org_id); await cargar(); await cargarEquipo(); }, "Integrante quitado."); }}>Sacar</button></li>)}</ul>
+      <form onSubmit={e => { e.preventDefault(); ejecutar(async () => { await rpc("crear_invitacion", { p_org: org.org_id, p_rol: rolInv }); await cargarEquipo(); }, "Invitación creada."); }}><h3>Invitar al equipo</h3><SelectRol label="Rol de la invitación" value={rolInv} onChange={e => setRolInv(e.target.value)} /><button disabled={ocupado}>Generar código</button></form>
+      <h3>Invitaciones</h3>{invitaciones.length === 0 ? <p>No hay invitaciones.</p> : <ul className="cuenta-lista">{invitaciones.map(i => { const texto = `Sumate a ${org.organizaciones?.nombre} en Hornalla. Usá el código ${i.codigo} en ${new URL("cuenta.html", location.href).href}`; return <li key={i.id}><div><strong>{i.codigo}</strong><br />{roles[i.rol]} · {i.usos}/{i.usos_max} usos · vence {new Date(i.vence_en).toLocaleDateString("es-AR")}</div><div className="cuenta-acciones"><button onClick={() => ejecutar(async () => { await navigator.clipboard.writeText(i.codigo); }, "Código copiado.")}>Copiar código</button><a href={`https://wa.me/?text=${encodeURIComponent(texto)}`} target="_blank" rel="noreferrer">Compartir por WhatsApp</a><button disabled={ocupado} onClick={() => ejecutar(async () => { const r = await supabase.from("invitaciones").delete().eq("id", i.id); if (r.error) throw r.error; await cargarEquipo(); }, "Invitación borrada.")}>Borrar</button></div></li>; })}</ul>}
+      <div className="cuenta-recuadro"><h3>Borrar organización</h3><p>Se borrarán la organización y sus datos de la nube. Escribí su nombre para confirmar.</p><label>Nombre de la organización<input value={confirmacion} onChange={e => setConfirmacion(e.target.value)} /></label><button disabled={ocupado || confirmacion !== org.organizaciones?.nombre} onClick={() => ejecutar(async () => { await rpc("borrar_organizacion", { p_org: org.org_id }); await desvincularSiActiva(org.org_id); setConfirmacion(""); await cargar(); }, "Organización borrada.")}>Borrar organización</button></div></>}
+      <button disabled={ocupado} onClick={() => { if (window.confirm("¿Querés salir de esta organización?")) ejecutar(async () => { const r = await supabase.from("miembros").delete().eq("org_id", org.org_id).eq("usuario_id", usuario.id); if (r.error) throw r.error; await desvincularSiActiva(org.org_id); await cargar(); }, "Saliste de la organización."); }}>Salir de esta organización</button>
+    </section>}
+    <section className="cuenta-tarjeta"><h2>Mi perfil</h2><form onSubmit={e => { e.preventDefault(); ejecutar(async () => { const r = await supabase.from("perfiles").update({ apodo: apodo.trim() || null }).eq("id", usuario.id); if (r.error) throw r.error; }, "Apodo guardado."); }}><label>Apodo (opcional)<input maxLength={40} value={apodo} onChange={e => setApodo(e.target.value)} /></label><button disabled={ocupado}>Guardar apodo</button></form></section>
+    <section className="cuenta-tarjeta"><h2>Sesión y cuenta</h2><label className="cuenta-casilla"><input type="checkbox" checked={borrarLocal} onChange={e => setBorrarLocal(e.target.checked)} /> Borrar también los datos de este dispositivo</label><div className="cuenta-acciones"><button disabled={ocupado} onClick={() => ejecutar(async () => { await desvincularSiActiva(null, borrarLocal); const r = await supabase.auth.signOut(); if (r.error) throw r.error; location.assign("entrar.html"); })}>Cerrar sesión</button><button disabled={ocupado} onClick={() => { if (window.confirm("¿Querés borrar tu cuenta? También se borrarán las organizaciones donde estés a solas.")) ejecutar(async () => { await rpc("borrar_mi_cuenta"); await desvincularSiActiva(null, borrarLocal); await supabase.auth.signOut(); location.assign("entrar.html"); }); }}>Borrar mi cuenta</button></div></section>
+  </main>;
+}
