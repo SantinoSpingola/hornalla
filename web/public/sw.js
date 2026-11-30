@@ -98,7 +98,7 @@ self.addEventListener("fetch", (evento) => {
         })
         .catch(async () => {
           const cache = await caches.open(CACHE);
-          return (await cache.match(pedido)) || (await cache.match("/")) || (await cache.match("/index.html"));
+          return (await cache.match(pedido)) || (await cache.match("/herramienta.html")) || (await cache.match("/")) || (await cache.match("/index.html"));
         })
     );
     return;

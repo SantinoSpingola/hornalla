@@ -10,6 +10,8 @@ export const fechaLarga = (iso) => {
   const m = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"], p = iso.split("-");
   return Number(p[2]) + " de " + m[Number(p[1]) - 1] + " de " + p[0];
 };
+/** true si Hornalla está abierta como app instalada (ícono en el celular o la compu), no en una pestaña. */
+export const esAppInstalada = () => typeof window !== "undefined" && ((window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true);
 export const reducirMovimiento = () => typeof window !== "undefined" && !!window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Descarga un texto como archivo (con BOM para que Excel lea bien los acentos). */

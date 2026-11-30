@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Canasta as C, DATA as D, Formato as F, Org as O, Donante as DN, Tarjetas as T, Store as S, CONFIG } from "../lib/globals.js";
 import { CONTACTO, WSP, PILOTO } from "../lib/contacto.js";
-import { cap, descargarTexto, digitos, esWeb, fechaCorta, fechaDia, imprimir, leerMonto, mesValido, miles, svgQR } from "../lib/util.js";
+import { cap, descargarTexto, digitos, esAppInstalada, esWeb, fechaCorta, fechaDia, imprimir, leerMonto, mesValido, miles, svgQR } from "../lib/util.js";
 import { store, useEstado } from "../hooks/useEstado.js";
 import { ToastProvider, useCopiar, useToast } from "../components/Toast.jsx";
 import Logo from "../components/Logo.jsx";
@@ -10,7 +10,8 @@ import "../../micro.js"; // microanimación de las cifras que cambian (ver micro
 const LAST = D.periodos.length - 1;
 const CBA = D.cba[LAST];
 const EDICION = F.periodoLabel(D.ultimoPeriodo, true);
-const TABS = ["calcular", "presupuesto", "despensa", "comidas", "raciones", "compartir"];
+const TABS = ["despensa", "comidas", "presupuesto", "raciones", "compartir", "calcular"];
+const INSTALADA = esAppInstalada(); // como app instalada no hay «volver al inicio»: la herramienta es la app
 const EQ = {};
 C.equivalencias.forEach((e) => { EQ[e.id] = e; });
 const GRUPOS = [
@@ -150,9 +151,9 @@ function Calcular({ c, irA }) {
   return (
     <section id="p-calcular" role="tabpanel" aria-labelledby="tab-calcular">
       <div className="panel-head">
-        <p className="eyebrow">Calculadora</p>
+        <p className="eyebrow">Costo de referencia</p>
         <h1>Cuánto cuesta mantener la hornalla prendida</h1>
-        <p>Cargá cuántas personas comen, por edad. Calculamos cuánto cuesta alimentarlas con la canasta básica alimentaria del INDEC ({EDICION}). Tus datos se guardan solo en este navegador.</p>
+        <p>Una referencia para pedir ayuda y armar el presupuesto, no tu gasto real (eso lo anotás en Despensa y Presupuesto). Cargá cuántas personas comen, por edad, y estimamos cuánto costaría alimentarlas con la canasta básica alimentaria del INDEC ({EDICION}). Tus datos se guardan solo en este navegador.</p>
       </div>
 
       <div className="grid-2">
@@ -1096,7 +1097,7 @@ function BannerPiloto() {
 /* ───────── aplicación ───────── */
 function tabInicial() {
   const h = location.hash.replace(/^#/, "");
-  return TABS.indexOf(h) >= 0 ? h : "calcular";
+  return TABS.indexOf(h) >= 0 ? h : "despensa";
 }
 
 function App() {
@@ -1117,7 +1118,7 @@ function App() {
   }, []);
 
   const irA = useCallback((t) => {
-    if (TABS.indexOf(t) < 0) t = "calcular";
+    if (TABS.indexOf(t) < 0) t = "despensa";
     setTab(t);
     try { history.replaceState(null, "", "#" + t); } catch { /* file:// */ }
     window.scrollTo(0, 0);
@@ -1162,18 +1163,18 @@ function App() {
           <div className="side-group extra">
             <span className="side-label" id="lblCom">Hornalla</span>
             <div className="side-list" aria-labelledby="lblCom">
-              <a className="nav-item" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7.5 9 7.5M5.5 9.500V21h13V9.500M10 21v-6h4v6" /></svg><span>Volver al inicio</span><svg className="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9" /></svg></a>
+              {!INSTALADA && <a className="nav-item" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7.5 9 7.5M5.5 9.500V21h13V9.500M10 21v-6h4v6" /></svg><span>Volver al inicio</span><svg className="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9" /></svg></a>}
               <a className="nav-item" href="instructivo.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.500h8l4 4v15H6zM14 2.500v4h4M9 12h6M9 16h6" /></svg><span>Instructivo para imprimir</span><svg className="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9" /></svg></a>
             </div>
           </div>
-          <div className="side-foot"><strong>Datos del INDEC</strong>Canasta básica alimentaria, edición <span className="edicion">{EDICION}</span>. Proyecto independiente, no oficial.</div>
+          <div className="side-foot"><strong>Tus datos quedan en este dispositivo</strong>La referencia de costos usa la canasta del INDEC (<span className="edicion">{EDICION}</span>). Proyecto independiente, no oficial.</div>
         </aside>
 
         <div className="content">
           <header className="mbar">
             <div className="mbar-in">
               <Logo />
-              <a className="mlink" href="./">Inicio →</a>
+              {!INSTALADA && <a className="mlink" href="./">Inicio →</a>}
             </div>
           </header>
 

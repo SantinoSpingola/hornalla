@@ -167,7 +167,7 @@ export default function Landing() {
 
             <div className="hero-piso">
               <div className="hero-centro">
-                <h1 id="h-hero">Cuentas del mes, despensa, pedidos y página para donantes, <mark><span>gratis para quienes dan de comer.</span></mark></h1>
+                <h1 id="h-hero">Cuentas del mes, despensa, pedidos y página para donantes, <mark><span>gratis para los que ayudan.</span></mark></h1>
                 <p className="hero-lead">
                   Hornalla ayuda a <strong>comedores, merenderos y ollas populares</strong> a hacer en segundos las cuentas,
                   los pedidos y las páginas que hoy se escriben a mano, para que ese tiempo vaya a la gente.
@@ -177,7 +177,7 @@ export default function Landing() {
                   <a className="btn btn-ghost btn-lg" href="mapa.html">Ver el mapa</a>
                   <a className="btn-circulo" href="instructivo.html"><span aria-hidden="true">▶</span> Cómo funciona</a>
                 </div>
-                <p className="hero-line">Gratis, sin registro, sin publicidad y sin datos personales. Los números salen de datos públicos del INDEC ({PERIODO}).</p>
+                <p className="hero-line">Gratis, sin registro, sin publicidad y sin datos personales. Trabaja con lo que ustedes anotan; la canasta del INDEC queda solo como referencia de costos.</p>
               </div>
             </div>
           </section>
@@ -250,9 +250,9 @@ export default function Landing() {
               <Reveal className="panel-head"><p className="eyebrow">Cómo empieza</p><h2 id="h-como">De cargar a tu grupo a pedir ayuda, en cuatro pasos.</h2></Reveal>
               <Reveal>
                 <ol className="steps-h">
-                  <li><h3>Cargá a tu grupo</h3><p>Cuántas personas comen, por edad. No hace falta anotar nombres.</p></li>
-                  <li><h3>Mirá cuánto cuesta</h3><p>Con la canasta del INDEC como referencia, para todo el mes y por ración.</p></li>
-                  <li><h3>Organizá la cocina</h3><p>Cargá presupuesto e inventario, escalá tus recetas y armá la lista de compras.</p></li>
+                  <li><h3>Anotá lo que tienen</h3><p>Compras, donaciones y consumos en la despensa. Siempre sabés qué hay.</p></li>
+                  <li><h3>Cargá lo que cocinan</h3><p>Tus recetas se ajustan a las personas, descuentan de la despensa y arman la lista de compras.</p></li>
+                  <li><h3>Llevá las cuentas</h3><p>Presupuesto y raciones del mes, con lo que de verdad entra y sale. Sin nombres de personas.</p></li>
                   <li><h3>Compartí tu página</h3><p>Prepará tu pedido y compartí el enlace y QR para quienes quieran ayudar; si querés, sumate al mapa.</p></li>
                 </ol>
               </Reveal>

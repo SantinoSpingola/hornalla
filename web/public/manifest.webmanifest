@@ -1,16 +1,21 @@
 {
+  "id": "/herramienta.html",
   "name": "Hornalla — Herramientas para comedores y merenderos",
   "short_name": "Hornalla",
-  "description": "Calculá cuánto cuesta dar de comer con datos del INDEC, organizá el mes de tu comedor y mostrá qué logra cada aporte. Gratis, sin registro y sin datos personales.",
+  "description": "Organizá la despensa, las comidas y el presupuesto de tu comedor, y armá una página para quienes quieran ayudar. Gratis, sin registro y sin datos personales.",
   "lang": "es-AR",
   "dir": "ltr",
-  "start_url": "/",
+  "start_url": "/herramienta.html",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#ffffff",
   "theme_color": "#0b6e5f",
-  "categories": ["productivity", "utilities", "education"],
+  "categories": [
+    "productivity",
+    "utilities",
+    "education"
+  ],
   "icons": [
     {
       "src": "/icon-192.png",
@@ -33,19 +38,19 @@
   ],
   "shortcuts": [
     {
-      "name": "Calcular cuánto cuesta",
-      "short_name": "Calcular",
-      "url": "/herramienta.html#calcular"
+      "name": "Despensa",
+      "short_name": "Despensa",
+      "url": "/herramienta.html#despensa"
     },
     {
-      "name": "Ver el mapa",
-      "short_name": "Mapa",
-      "url": "/mapa.html"
+      "name": "Comidas y lista de compras",
+      "short_name": "Comidas",
+      "url": "/herramienta.html#comidas"
     },
     {
-      "name": "Instructivo para imprimir",
-      "short_name": "Instructivo",
-      "url": "/instructivo.html"
+      "name": "Compartir y pedir ayuda",
+      "short_name": "Compartir",
+      "url": "/herramienta.html#compartir"
     }
   ]
 }
