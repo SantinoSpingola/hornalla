@@ -167,7 +167,7 @@ export default function Landing() {
 
             <div className="hero-piso">
               <div className="hero-centro">
-                <h1 id="h-hero">Cuentas del mes, despensa, pedidos y página para donantes, <mark><span>gratis para los que ayudan.</span></mark></h1>
+                <h1 id="h-hero">La tecnología y la IA, al servicio de <mark><span>los que ayudan.</span></mark></h1>
                 <p className="hero-lead">
                   Hornalla ayuda a <strong>comedores, merenderos y ollas populares</strong> a hacer en segundos las cuentas,
                   los pedidos y las páginas que hoy se escriben a mano, para que ese tiempo vaya a la gente.
