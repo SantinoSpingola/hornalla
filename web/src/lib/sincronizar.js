@@ -1,0 +1,323 @@
+/*
+ * Motor de sincronización con la nube (Supabase). Local primero: la app lee y escribe siempre en store.js;
+ * la nube es una copia. Sin sesión, sin organización activa o sin supabase configurado, no hace nada
+ * y la herramienta sigue siendo 100 % local, como antes. Contrato completo en BACKEND.md.
+ *
+ * - Cola de pendientes en localStorage "hornalla:sync": { orgId, ultimaBajada, pendientes }.
+ * - Cada cambio local (lo avisa useEstado) suma pendientes; con 1,5 s de espera se sube por lotes de 500.
+ * - Bajada incremental (actualizado_en > ultimaBajada - 2 min) con paginado de 1000; lo que llega se
+ *   guarda con store.aplicarRemoto, sin generar pendientes nuevos.
+ * - Disparan la bajada: inicio, evento online, pestaña visible, cada 60 s y tiempo real (postgres_changes).
+ * - Los errores de red no rompen nada: lo que no se pudo subir queda pendiente.
+ * - Rol "lectura": nunca sube, solo baja.
+ */
+import { useSyncExternalStore } from "react";
+import { Store, Sync } from "./globals.js";
+import { supabase, mensajeError } from "./supabase.js";
+import { organizacionActiva, fijarOrganizacionActiva, alCambiarOrganizacion } from "./organizacionActiva.js";
+import { store } from "../hooks/useEstado.js";
+import { descargarTexto } from "./util.js";
+
+const CLAVE = "hornalla:sync";
+const TABLAS = Sync.TABLAS;
+const ESPERA_SUBIDA = 1500;
+const LOTE = 500;
+const PAGINA = 1000;
+const MARGEN = 2 * 60 * 1000; // margen por transacciones concurrentes al bajar
+
+function leerSync() {
+  try {
+    const v = JSON.parse(window.localStorage.getItem(CLAVE) || "null");
+    if (v && v.orgId) return { orgId: v.orgId, ultimaBajada: v.ultimaBajada || null, pendientes: v.pendientes || {} };
+  } catch { /* almacenamiento bloqueado: se trabaja en memoria */ }
+  return { orgId: null, ultimaBajada: null, pendientes: {} };
+}
+
+let sesion = null;
+let sync = typeof window !== "undefined" ? leerSync() : { orgId: null, ultimaBajada: null, pendientes: {} };
+let canal = null;
+let orgCanal = null;
+let timerSubida = null;
+let timerRealtime = null;
+let trabajando = false;
+let ultimoError = null;
+let iniciado = false;
+const oyentes = new Set();
+
+function guardarSync() {
+  try { window.localStorage.setItem(CLAVE, JSON.stringify(sync)); } catch { /* modo privado: queda en memoria */ }
+}
+
+/** La organización vinculada a este dispositivo, solo si además hay nube y sesión. */
+function activo() {
+  const org = organizacionActiva();
+  return supabase && sesion && org ? org : null;
+}
+
+function contarPendientes(p) {
+  let n = p && p.org ? 1 : 0;
+  TABLAS.forEach((t) => { n += Object.keys((p && p[t]) || {}).length; });
+  return n;
+}
+
+function calcularVista() {
+  const org = activo();
+  let estado = "local";
+  if (org) {
+    if (typeof navigator !== "undefined" && navigator.onLine === false) estado = "sin_conexion";
+    else if (trabajando || contarPendientes(sync.pendientes) > 0) estado = "sincronizando";
+    else if (ultimoError) estado = "error";
+    else estado = "al_dia";
+  }
+  return { estado, pendientes: org ? contarPendientes(sync.pendientes) : 0, ultima: sync.ultimaBajada, error: ultimoError };
+}
+
+let vista = calcularVista();
+function emitir() { vista = calcularVista(); oyentes.forEach((f) => f()); }
+
+/** Estado de la sincronización para mostrar en la herramienta. */
+export function useSync() {
+  return useSyncExternalStore(
+    (f) => { oyentes.add(f); return () => oyentes.delete(f); },
+    () => vista,
+    () => vista,
+  );
+}
+
+/** Lo llama useEstado en cada cambio local: calcula qué cambió y lo suma a la cola. */
+export function cambioLocal(antes, despues) {
+  const org = activo();
+  if (!org || org.rol === "lectura" || antes === despues) return;
+  const d = Sync.diferencias(antes, despues, org.orgId);
+  if (!d.org && !TABLAS.some((t) => Object.keys(d[t]).length)) return;
+  sync.pendientes = Sync.sumarPendientes(sync.pendientes, d);
+  guardarSync();
+  emitir();
+  clearTimeout(timerSubida);
+  timerSubida = setTimeout(() => { ciclo(); }, ESPERA_SUBIDA);
+}
+
+/** Sube los pendientes por lotes. Si algo falla, queda pendiente para el próximo intento. */
+async function subir(org) {
+  org = org || activo();
+  if (!org || org.rol === "lectura" || !contarPendientes(sync.pendientes)) return;
+  const estadoSubido = store.leer();
+  const snapshot = sync.pendientes;
+  const filas = Sync.filasPendientes(estadoSubido, snapshot, org.orgId);
+
+  if (filas.organizacion) {
+    // Solo los campos editables: lo demás (creado_por, etc.) no se toca.
+    const { error } = await supabase.from("organizaciones").upsert(filas.organizacion, { onConflict: "id" });
+    if (error) throw error;
+  }
+  for (const t of TABLAS) {
+    const lista = filas[t];
+    for (let i = 0; i < lista.length; i += LOTE) {
+      const { error } = await supabase.from(t).upsert(lista.slice(i, i + LOTE), { onConflict: t === "raciones" ? "org_id,fecha" : "org_id,id" });
+      if (error) throw error;
+    }
+  }
+
+  // Si nada cambió mientras se subía, la cola queda limpia; si cambió, lo nuevo queda pendiente.
+  if (store.leer() === estadoSubido) sync.pendientes = { org: false };
+  else sync.pendientes = Sync.diferencias(estadoSubido, store.leer(), org.orgId);
+  guardarSync();
+}
+
+/** Trae una tabla con paginado de 1000, incremental desde `desde` (o completa si es null). */
+async function traerTabla(tabla, orgId, desde) {
+  const filas = [];
+  const clave = tabla === "raciones" ? "fecha" : "id";
+  for (let i = 0; ; i += PAGINA) {
+    let q = supabase.from(tabla).select("*");
+    q = tabla === "organizaciones" ? q.eq("id", orgId) : q.eq("org_id", orgId);
+    if (desde) q = q.gt("actualizado_en", desde);
+    const { data, error } = await q.order("actualizado_en", { ascending: true }).order(clave, { ascending: true }).range(i, i + PAGINA - 1);
+    if (error) throw error;
+    filas.push(...(data || []));
+    if (!data || data.length < PAGINA) break;
+  }
+  return filas;
+}
+
+function masReciente(max, filas) {
+  filas.forEach((f) => {
+    if (f.actualizado_en && (!max || Date.parse(f.actualizado_en) > Date.parse(max))) max = f.actualizado_en;
+  });
+  return max;
+}
+
+/** Baja lo que cambió desde la última vez y lo aplica sin generar pendientes. */
+async function bajar(org) {
+  org = org || activo();
+  if (!org) return;
+  const desde = sync.ultimaBajada ? new Date(Date.parse(sync.ultimaBajada) - MARGEN).toISOString() : null;
+  const porTabla = {};
+  let max = sync.ultimaBajada;
+  for (const t of ["organizaciones", ...TABLAS]) {
+    porTabla[t] = await traerTabla(t, org.orgId, desde);
+    max = masReciente(max, porTabla[t]);
+  }
+  const huboCambios = Object.keys(porTabla).some((t) => porTabla[t].length);
+  if (huboCambios) {
+    let estado = store.leer();
+    for (const t of ["organizaciones", ...TABLAS]) {
+      if (porTabla[t].length) estado = Sync.aplicarFilas(estado, t, porTabla[t], sync.pendientes);
+    }
+    store.aplicarRemoto(estado);
+  }
+  sync.ultimaBajada = max || new Date().toISOString();
+  guardarSync();
+}
+
+async function ciclo() {
+  if (trabajando || !activo()) return;
+  if (typeof navigator !== "undefined" && navigator.onLine === false) { emitir(); return; }
+  trabajando = true;
+  ultimoError = null;
+  emitir();
+  try {
+    await subir();
+    await bajar();
+    ultimoError = null;
+  } catch (err) {
+    ultimoError = mensajeError(err) || "No se pudo sincronizar.";
+  } finally {
+    trabajando = false;
+    emitir();
+  }
+}
+
+/** Sube y baja ahora mismo (botón «Sincronizar» o eventos del navegador). */
+export function sincronizarAhora() { return ciclo(); }
+
+function alCambioRemoto() {
+  clearTimeout(timerRealtime);
+  timerRealtime = setTimeout(() => { ciclo(); }, 800);
+}
+
+function conectarRealtime(orgId) {
+  if (canal && orgCanal === orgId) return;
+  desconectarRealtime();
+  if (!supabase) return;
+  orgCanal = orgId;
+  canal = supabase.channel("hornalla-sync-" + orgId);
+  TABLAS.forEach((t) => {
+    canal.on("postgres_changes", { event: "*", schema: "public", table: t, filter: "org_id=eq." + orgId }, alCambioRemoto);
+  });
+  canal.on("postgres_changes", { event: "*", schema: "public", table: "organizaciones", filter: "id=eq." + orgId }, alCambioRemoto);
+  canal.subscribe();
+}
+
+function desconectarRealtime() {
+  if (canal && supabase) { try { supabase.removeChannel(canal); } catch { /* nada */ } }
+  canal = null;
+  orgCanal = null;
+}
+
+/** Rearma el motor cuando cambia la sesión o la organización activa. */
+function rearrancar() {
+  const org = activo();
+  if (!org) {
+    desconectarRealtime();
+    clearTimeout(timerSubida);
+    emitir();
+    return;
+  }
+  if (sync.orgId !== org.orgId) {
+    // Otra organización: la cola vieja no sirve acá (los datos locales se vinculan desde la pantalla de cuenta).
+    sync = { orgId: org.orgId, ultimaBajada: null, pendientes: {} };
+    guardarSync();
+  }
+  conectarRealtime(org.orgId);
+  emitir();
+  ciclo();
+}
+
+/** Se llama una sola vez (desde useEstado). Sin supabase configurado, no hace nada. */
+export function iniciarSync() {
+  if (iniciado || !supabase || typeof window === "undefined") return;
+  iniciado = true;
+  supabase.auth.getSession().then(({ data }) => { sesion = (data && data.session) || null; rearrancar(); }).catch(() => { /* sin sesión */ });
+  supabase.auth.onAuthStateChange((_evento, s) => { sesion = s; rearrancar(); });
+  alCambiarOrganizacion(() => rearrancar());
+  window.addEventListener("online", () => { ultimoError = null; ciclo(); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") ciclo(); });
+  setInterval(() => { if (activo()) ciclo(); }, 60000);
+}
+
+/**
+ * Vincula este dispositivo a una organización de la nube.
+ * modo "subir": lo local reemplaza a la nube vacía; "bajar": lo de la nube reemplaza lo local
+ * (antes descarga una copia JSON de lo local, si había datos); "combinar": unión por id.
+ */
+export async function vincular(orgId, modo) {
+  if (!supabase || !sesion) return { ok: false, error: "Necesitás iniciar sesión para vincular." };
+  if (!orgId) return { ok: false, error: "Falta la organización." };
+  try {
+    const { data: miembro, error: errMiembro } = await supabase.from("miembros").select("rol").eq("org_id", orgId).eq("usuario_id", sesion.user.id).maybeSingle();
+    if (errMiembro) throw errMiembro;
+    if (!miembro) return { ok: false, error: "No sos miembro de esa organización." };
+    const org = { orgId, rol: miembro.rol };
+    if (modo !== "bajar" && org.rol === "lectura") return { ok: false, error: "Con rol de lectura no podés subir datos: usá «Usar los de la nube»." };
+
+    if (modo === "bajar") {
+      if (Sync.resumen(store.leer()).total > 0) {
+        descargarTexto("hornalla-copia-local.json", store.exportarJSON(), "application/json");
+      }
+      const porTabla = {};
+      let max = null;
+      for (const t of ["organizaciones", ...TABLAS]) {
+        porTabla[t] = await traerTabla(t, orgId, null);
+        max = masReciente(max, porTabla[t]);
+      }
+      store.aplicarRemoto(Sync.estadoDesdeFilas(porTabla));
+      sync = { orgId, ultimaBajada: max || new Date().toISOString(), pendientes: {} };
+      guardarSync();
+    } else {
+      if (modo === "combinar") {
+        const porTabla = {};
+        for (const t of ["organizaciones", ...TABLAS]) porTabla[t] = await traerTabla(t, orgId, null);
+        store.aplicarRemoto(Sync.combinar(store.leer(), Sync.estadoDesdeFilas(porTabla)));
+      }
+      // Todo lo que hay ahora en el dispositivo queda pendiente de subir.
+      sync = { orgId, ultimaBajada: null, pendientes: Sync.diferencias(Store.defaults(), store.leer(), orgId) };
+      guardarSync();
+      await subir(org);
+      await bajar(org);
+    }
+    rearrancar();
+    return { ok: true, error: null };
+  } catch (err) {
+    return { ok: false, error: mensajeError(err) || "No se pudo vincular." };
+  }
+}
+
+/** Corta el vínculo con la nube. Con borrarLocal, además borra los datos de este dispositivo. */
+export function desvincular({ borrarLocal } = {}) {
+  clearTimeout(timerSubida);
+  clearTimeout(timerRealtime);
+  desconectarRealtime();
+  sync = { orgId: null, ultimaBajada: null, pendientes: {} };
+  try { window.localStorage.removeItem(CLAVE); } catch { /* nada */ }
+  fijarOrganizacionActiva(null);
+  if (borrarLocal) store.borrar();
+  ultimoError = null;
+  emitir();
+}
+
+/** Cuántos registros hay en este dispositivo (para que la pantalla de cuenta pregunte qué hacer). */
+export function resumenLocal() { return Sync.resumen(store.leer()); }
+
+/** Lo mismo, en la nube (sin contar las tumbas). */
+export async function resumenRemoto(orgId) {
+  if (!supabase || !sesion) return null;
+  const r = { ingresos: 0, gastos: 0, raciones: 0, inventario: 0, movimientos: 0, recetas: 0, comidas: 0, total: 0 };
+  for (const t of TABLAS) {
+    const { count, error } = await supabase.from(t).select("*", { count: "exact", head: true }).eq("org_id", orgId).eq("borrado", false);
+    if (error) throw error;
+    r[t] = count || 0;
+    r.total += r[t];
+  }
+  return r;
+}
