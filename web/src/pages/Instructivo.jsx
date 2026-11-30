@@ -23,10 +23,10 @@ export default function Instructivo() {
       <p className="no-print" style={{ marginBottom: 24 }}><a href="herramienta.html">← Volver a la herramienta</a> · <button type="button" className="btn btn-sm" onClick={() => window.print()}>Imprimir</button></p>
       <p className="small muted">Hornalla · herramienta gratuita</p>
       <h1 style={{ marginTop: 8 }}>Organizá tu comedor en 5 pasos</h1>
-      <p className="sub">Para comedores, merenderos, ollas populares y organizaciones. Trabaja con lo que ustedes anotan: lo que tienen, lo que cocinan y lo que entra y sale. No pide datos personales y lo que cargás queda solo en tu navegador.</p>
+      <p className="sub">Para comedores, merenderos, ollas populares y organizaciones. Trabaja con lo que ustedes anotan: lo que tienen, lo que cocinan y lo que entra y sale. No pide datos de quienes comen ni de quienes donan. Sin cuenta, lo que cargás queda solo en tu navegador.</p>
 
       <ol className="steps">
-        <li><div><b>Entrá a la herramienta</b>Desde el celular o la computadora: <strong>{url}</strong>. Si tu celular lo ofrece, tocá «Instalar Hornalla» y queda como una app, que abre directo en la herramienta y funciona sin internet.</div></li>
+        <li><div><b>Entrá a la herramienta</b>Desde el celular o la computadora: <strong>{url}</strong>. Si tu celular lo ofrece, tocá «Instalar Hornalla» y queda como una app, que abre directo en la herramienta y funciona sin internet. No hace falta registrarse. Si querés, creá una cuenta gratis para usar tus datos en varios dispositivos y con tu equipo; la base no guarda datos de quienes comen ni de quienes donan.</div></li>
         <li><div><b>Anotá lo que tienen (sección «Despensa»)</b>Cada compra o donación que entra y cada consumo que sale, con el nombre del alimento y la cantidad. Si querés, la fecha de vencimiento y lo que vale lo donado. Así siempre sabés qué hay.</div></li>
         <li><div><b>Cargá lo que cocinan (sección «Comidas»)</b>Guardá tus recetas con tus cantidades. Cuando anotás que cocinaron para cierta cantidad de personas, la herramienta ajusta los ingredientes, los descuenta de la despensa y arma la lista de lo que falta comprar.</div></li>
         <li><div><b>Llevá las cuentas del mes (secciones «Presupuesto» y «Raciones»)</b>En Presupuesto anotás lo que entra y lo que sale. En Raciones, cuántas se sirvieron cada día: solo cantidades, nunca nombres. Con eso ves cuánto les cuesta de verdad cada ración.</div></li>
@@ -43,7 +43,7 @@ export default function Instructivo() {
       <div className="callout warn" style={{ marginTop: 24 }}>
         <strong>Tené en cuenta</strong>
         <ul style={{ margin: "8px 0 0", paddingLeft: 20, display: "grid", gap: 4 }}>
-          <li>Tus datos están <strong>solo en tu navegador</strong>: descargá una copia de seguridad seguido (sección «Compartir»), sobre todo si cambiás de celular.</li>
+          <li>Sin cuenta, tus datos están <strong>solo en tu navegador</strong>: descargá una copia de seguridad seguido (sección «Compartir»), sobre todo si cambiás de celular. Con cuenta, también quedan guardados en la nube.</li>
           <li>Las recetas y cantidades son las de ustedes. <strong>No es un menú ni una guía nutricional:</strong> para eso, consultá a un/a nutricionista.</li>
           <li>Hornalla <strong>no recibe ni verifica donaciones</strong>: las transferencias van directo a la cuenta de tu organización.</li>
           <li>La referencia de costos usa valores del <strong>Gran Buenos Aires</strong>. En otras zonas, y si compran al por mayor o reciben donaciones, cambia.</li>

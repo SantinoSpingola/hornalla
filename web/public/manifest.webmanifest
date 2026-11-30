@@ -2,7 +2,7 @@
   "id": "/herramienta.html",
   "name": "Hornalla — Herramientas para comedores y merenderos",
   "short_name": "Hornalla",
-  "description": "Organizá la despensa, las comidas y el presupuesto de tu comedor, y armá una página para quienes quieran ayudar. Gratis, sin registro y sin datos personales.",
+  "description": "Organizá la despensa, las comidas y el presupuesto de tu comedor, y armá una página para quienes quieran ayudar. Gratis, sin registro obligatorio y sin datos de quienes comen ni de quienes donan.",
   "lang": "es-AR",
   "dir": "ltr",
   "start_url": "/herramienta.html",

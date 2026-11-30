@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase, mensajeError } from "../lib/supabase.js";
+import Logo from "../components/Logo.jsx";
 
 export default function Entrar() {
   const [modo, setModo] = useState("entrar");
@@ -35,20 +36,20 @@ export default function Entrar() {
   }
   function cambiar(m) { setModo(m); setAviso(""); setClave(""); }
   return <main className="cuenta-pagina cuenta-acceso">
-    <a href="herramienta.html" className="cuenta-marca">Hornalla</a>
-    <section className="cuenta-tarjeta">
+    <div className="cuenta-cabecera"><Logo href="herramienta.html" label="Hornalla, volver a la herramienta" /></div>
+    <section className="cuenta-tarjeta card">
       <h1>{ { entrar: "Iniciar sesión", crear: "Crear cuenta", recuperar: "Recuperar contraseña", nueva: "Nueva contraseña" }[modo]}</h1>
       <p>La cuenta es opcional. Sin cuenta, todo queda en este navegador. La base no guarda datos de quienes comen ni de quienes donan.</p>
       <form onSubmit={enviar} className="cuenta-formulario">
-        {modo !== "nueva" && <label>Mail<input type="email" required autoComplete="email" value={mail} onChange={e => setMail(e.target.value)} /></label>}
-        {modo !== "recuperar" && <label>Contraseña<input type="password" required minLength={modo === "entrar" ? undefined : 8} autoComplete={modo === "entrar" ? "current-password" : "new-password"} value={clave} onChange={e => setClave(e.target.value)} />{modo !== "entrar" && <small>Al menos 8 caracteres.</small>}</label>}
-        <button className="cuenta-primario" disabled={ocupado}>{ocupado ? "Esperá…" : { entrar: "Entrar", crear: "Crear cuenta", recuperar: "Enviar mail", nueva: "Guardar contraseña" }[modo]}</button>
+        {modo !== "nueva" && <label className="field">Mail<input className="input" type="email" required autoComplete="email" value={mail} onChange={e => setMail(e.target.value)} /></label>}
+        {modo !== "recuperar" && <label className="field">Contraseña<input className="input" type="password" required minLength={modo === "entrar" ? undefined : 8} autoComplete={modo === "entrar" ? "current-password" : "new-password"} value={clave} onChange={e => setClave(e.target.value)} />{modo !== "entrar" && <small className="hint">Al menos 8 caracteres.</small>}</label>}
+        <button className="btn btn-primary btn-block" disabled={ocupado}>{ocupado ? "Esperá…" : { entrar: "Entrar", crear: "Crear cuenta", recuperar: "Enviar mail", nueva: "Guardar contraseña" }[modo]}</button>
       </form>
-      <p role="status" aria-live="polite">{aviso}</p>
+      <p role="status" aria-live="polite" className="callout cuenta-aviso">{aviso}</p>
       <div className="cuenta-acciones">
-        {modo !== "entrar" && <button type="button" className="cuenta-enlace" onClick={() => cambiar("entrar")}>Iniciar sesión</button>}
-        {modo === "entrar" && <><button type="button" className="cuenta-enlace" onClick={() => cambiar("crear")}>Crear cuenta</button><button type="button" className="cuenta-enlace" onClick={() => cambiar("recuperar")}>Olvidé mi contraseña</button></>}
-        <a href="herramienta.html">Seguir sin cuenta</a>
+        {modo !== "entrar" && <button type="button" className="btn btn-quiet btn-sm" onClick={() => cambiar("entrar")}>Iniciar sesión</button>}
+        {modo === "entrar" && <><button type="button" className="btn btn-quiet btn-sm" onClick={() => cambiar("crear")}>Crear cuenta</button><button type="button" className="btn btn-quiet btn-sm" onClick={() => cambiar("recuperar")}>Olvidé mi contraseña</button></>}
+        <a className="btn btn-quiet btn-sm" href="herramienta.html">Seguir sin cuenta</a>
       </div>
     </section>
   </main>;
