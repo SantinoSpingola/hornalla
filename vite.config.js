@@ -9,7 +9,7 @@ const CSP = (JSON.parse(readFileSync(new URL("./web/vercel.json", import.meta.ur
 
 // Las librerías de web/ (formato.js, canasta-lib.js…) son UMD: sirven en Node (tests) y en el navegador.
 // Acá se las fuerza a registrarse en `window` aunque el empaquetador las trate como CommonJS.
-const UMD = /[\/]web[\/](formato|referencia|canasta-lib|store|org-lib|donante-lib|mapa-lib)\.js$/;
+const UMD = /[\/]web[\/](formato|referencia|canasta-lib|store|sync-lib|org-lib|donante-lib|mapa-lib)\.js$/;
 const umdComoGlobal = {
   name: "umd-como-global",
   enforce: "pre",
