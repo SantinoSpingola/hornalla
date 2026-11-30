@@ -17,4 +17,7 @@ window.CANASTA_CONFIG = {
   // (https://operations.osmfoundation.org/policies/tiles/). Si crece, usá un proveedor propio o con plan gratuito
   // (MapTiler, Stadia, etc.) y poné acá su URL y la atribución que pida. Dejalo vacío para usar OpenStreetMap.
   mapaTiles: { url: "", atribucion: "", maxZoom: 19 },
+  // Cuentas y sincronización (Supabase, proyecto «hornalla»). La clave es pública (publishable): los permisos los
+  // controla la base con RLS. Si se deja vacío, la herramienta funciona solo en el navegador, como antes.
+  supabase: { url: "https://pulesngloqnkkehkfrff.supabase.co", clave: "sb_publishable_UznKP2SmkGQCsapEjly5YA_Jjnzgwqp" },
 };

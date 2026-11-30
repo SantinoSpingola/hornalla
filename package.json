@@ -32,6 +32,7 @@
   "dependencies": {
     "@fontsource/public-sans": "^5.3.0",
     "@gsap/react": "^2.1.2",
+    "@supabase/supabase-js": "^2.120.0",
     "gsap": "^3.15.1",
     "leaflet": "^1.9.4",
     "motion": "^14.12.0",
