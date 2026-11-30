@@ -45,7 +45,7 @@ export function SiteFooter() {
         <p className="footer-marca" aria-hidden="true">Hornalla<em>.</em></p>
         <div>
           <Logo />
-          <p>Herramientas gratuitas para comedores, merenderos y organizaciones que dan de comer.</p>
+          <p>Herramientas gratuitas para comedores, merenderos y organizaciones que ayudan.</p>
         </div>
         <div>
           <h3>El sitio</h3>
