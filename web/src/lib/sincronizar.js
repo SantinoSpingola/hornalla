@@ -106,8 +106,9 @@ async function subir(org) {
   const filas = Sync.filasPendientes(estadoSubido, snapshot, org.orgId);
 
   if (filas.organizacion) {
-    // Solo los campos editables: lo demás (creado_por, etc.) no se toca.
-    const { error } = await supabase.from("organizaciones").upsert(filas.organizacion, { onConflict: "id" });
+    // UPDATE de los campos editables (la organización la crea crear_organizacion; no hay permiso de INSERT).
+    const { id, ...campos } = filas.organizacion;
+    const { error } = await supabase.from("organizaciones").update(campos).eq("id", id);
     if (error) throw error;
   }
   for (const t of TABLAS) {

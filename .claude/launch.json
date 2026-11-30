@@ -1,6 +1,7 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "hornalla", "runtimeExecutable": "node", "runtimeArgs": ["node_modules/vite/bin/vite.js"], "port": 4173 }
+    { "name": "hornalla", "runtimeExecutable": "node", "runtimeArgs": ["node_modules/vite/bin/vite.js"], "port": 4173 },
+    { "name": "hornalla-preview", "runtimeExecutable": "node", "runtimeArgs": ["node_modules/vite/bin/vite.js", "preview"], "port": 4173 }
   ]
 }

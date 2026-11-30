@@ -106,7 +106,7 @@ Páginas nuevas de Vite (se suman a `rollupOptions.input` en `vite.config.js`), 
 
 - `entrar.html` → `src/main-entrar.jsx` → `src/pages/Entrar.jsx`, con estas opciones:
   - **Iniciar sesión** y **Crear cuenta** (mail y contraseña de 8 caracteres o más). Al crear la cuenta, Supabase manda un mail de confirmación.
-  - **Olvidé mi contraseña**: `resetPasswordForEmail` con `redirectTo` a `entrar.html#nueva`.
+  - **Olvidé mi contraseña**: `resetPasswordForEmail` con `redirectTo` a `entrar.html?nueva=1`.
   - **Nueva contraseña**: cuando vuelve del mail con sesión de recuperación.
   - Un texto claro: la cuenta es opcional; sin ella todo queda solo en este navegador; la base no guarda datos de quienes comen ni de quienes donan.
 - `cuenta.html` → `src/main-cuenta.jsx` → `src/pages/Cuenta.jsx` (requiere sesión; si no hay, va a `entrar.html`):
