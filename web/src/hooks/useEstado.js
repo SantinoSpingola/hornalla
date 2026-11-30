@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { Store } from "../lib/globals.js";
 import { iniciarSync, cambioLocal } from "../lib/sincronizar.js";
+import { organizacionActiva } from "../lib/organizacionActiva.js";
 
 /*
  * Estado de la organización (localStorage `hornalla:v1`). Es el mismo almacén de siempre (store.js);
@@ -15,8 +16,18 @@ const base = Store.crear(almacenamiento());
 const oyentes = new Set();
 const avisar = () => oyentes.forEach((f) => f());
 
+/** Con rol «lectura» en la organización vinculada no se guarda nada (la pantalla escucha el evento y avisa). */
+function soloLectura() {
+  const org = organizacionActiva();
+  return Boolean(org && org.rol === "lectura");
+}
+
 /** Cambio local: avisa al motor con el estado de antes y el de después. */
 function conSync(fn) {
+  if (soloLectura()) {
+    window.dispatchEvent(new CustomEvent("hornalla:solo-lectura"));
+    return base.leer();
+  }
   const antes = base.leer();
   const r = fn();
   cambioLocal(antes, base.leer());

@@ -134,8 +134,6 @@ body.con-nav .side-cuenta a:hover { color: #fff; }
 
 /* Rol de solo lectura: aviso arriba y formularios deshabilitados (fieldset). */
 .aviso-lectura { margin-bottom: 20px; }
-fieldset.panel-lectura { border: 0; padding: 0; margin: 0; min-width: 0; }
-fieldset.panel-lectura:disabled :is(.input, .select, .chip, textarea) { opacity: .55; cursor: not-allowed; }
 
 /* Impresión: sin bordes redondos raros */
 @media print {

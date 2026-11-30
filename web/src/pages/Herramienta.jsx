@@ -1154,6 +1154,17 @@ function CuentaLateral() {
   );
 }
 
+/** Con rol de lectura, useEstado no guarda nada y avisa con un evento: acá se muestra el motivo. */
+function AvisoSoloLectura() {
+  const toast = useToast();
+  useEffect(() => {
+    const f = () => toast("Tenés permiso de solo lectura: no se guardó el cambio.");
+    window.addEventListener("hornalla:solo-lectura", f);
+    return () => window.removeEventListener("hornalla:solo-lectura", f);
+  }, [toast]);
+  return null;
+}
+
 /** Indicador mínimo de cuenta para la barra móvil. */
 function CuentaMovil() {
   const { org, sync } = useCuenta();
@@ -1243,7 +1254,7 @@ function App() {
             </div>
           </div>
           <CuentaLateral />
-          <div className="side-foot"><strong>{org ? "Con cuenta, tus datos también quedan en la nube" : "Tus datos quedan en este dispositivo"}</strong>La referencia de costos usa la canasta del INDEC (<span className="edicion">{EDICION}</span>). Proyecto independiente, no oficial.</div>
+          <div className="side-foot">{org && <strong>Con cuenta, tus datos también quedan en la nube</strong>}La referencia de costos usa la canasta del INDEC (<span className="edicion">{EDICION}</span>). Proyecto independiente, no oficial.</div>
         </aside>
 
         <div className="content">
@@ -1259,14 +1270,13 @@ function App() {
 
           <main id="principal" className="wrap">
             {soloLectura && <div className="callout warn aviso-lectura" role="note">Tenés permiso de solo lectura en {org.nombre || "tu organización"}: podés mirar todo, pero no cambiar nada.</div>}
-            <fieldset className="panel-lectura" disabled={soloLectura}>
-              {tab === "calcular" && <Calcular c={c} irA={irA} />}
-              {tab === "presupuesto" && <Presupuesto c={c} mes={mes} setMes={setMes} irA={irA} />}
-              {tab === "despensa" && <Despensa mes={mes} setMes={setMes} />}
-              {tab === "comidas" && <Comidas mes={mes} setMes={setMes} />}
-              {tab === "raciones" && <Raciones c={c} mes={mes} setMes={setMes} />}
-              {tab === "compartir" && <Compartir c={c} mes={mes} version={version} onCambioTotal={() => setVersion((v) => v + 1)} />}
-            </fieldset>
+            {soloLectura && <AvisoSoloLectura />}
+            {tab === "calcular" && <Calcular c={c} irA={irA} />}
+            {tab === "presupuesto" && <Presupuesto c={c} mes={mes} setMes={setMes} irA={irA} />}
+            {tab === "despensa" && <Despensa mes={mes} setMes={setMes} />}
+            {tab === "comidas" && <Comidas mes={mes} setMes={setMes} />}
+            {tab === "raciones" && <Raciones c={c} mes={mes} setMes={setMes} />}
+            {tab === "compartir" && <Compartir c={c} mes={mes} version={version} onCambioTotal={() => setVersion((v) => v + 1)} />}
           </main>
 
           <footer className="footer">
