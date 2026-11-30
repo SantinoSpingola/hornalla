@@ -23,15 +23,28 @@ function Pesos({ valor, duracion = 1.1 }) {
   return <CountUp to={Math.round(valor)} separator="." prefix="$ " duration={duracion} />;
 }
 
-/** La fogata animada de la portada (web/public/fogata.webm, con transparencia). Centrada y flotando. */
+/**
+ * El video (VP9 con transparencia) solo sirve en computadoras que no sean Safari: en celulares y en Safari se ignora
+ * la transparencia y aparece un rectángulo blanco que tapa las letras. Ahí va la misma animación en WebP.
+ */
+function videoConTransparencia() {
+  const safari = /^((?!chrome|chromium|android|edg).)*safari/i.test(navigator.userAgent);
+  return !safari && !window.matchMedia("(pointer: coarse), (max-width: 760px)").matches;
+}
+
+/** La fogata animada de la portada. Centrada y flotando. */
 function Fogata() {
   if (reducirMovimiento() || navigator.connection?.saveData || ["slow-2g", "2g", "3g"].includes(navigator.connection?.effectiveType)) return <div className="fogata"><img className="fogata-video" src="/fogata-poster.png" alt="" aria-hidden="true" /></div>;
   return (
     <div className="fogata">
       <div className="fogata-halo" aria-hidden="true" />
-      <video className="fogata-video" autoPlay loop muted playsInline preload="metadata" poster="/fogata-poster.png" aria-hidden="true" disablePictureInPicture>
-        <source src="/fogata.webm" type="video/webm" />
-      </video>
+      {videoConTransparencia() ? (
+        <video className="fogata-video" autoPlay loop muted playsInline preload="metadata" poster="/fogata-poster.png" aria-hidden="true" disablePictureInPicture>
+          <source src="/fogata.webm" type="video/webm" />
+        </video>
+      ) : (
+        <img className="fogata-video" src="/fogata.webp" width="420" height="312" alt="" aria-hidden="true" />
+      )}
     </div>
   );
 }

@@ -93,7 +93,7 @@ body.sitio .btn-ghost:hover { border-color: currentColor; }
   text-decoration: none; transition: transform var(--t) var(--ease), background-color var(--t-fast);
 }
 .btn-circulo:hover { background: var(--fuego-hover); transform: scale(1.06); text-decoration: none; }
-@media (max-width: 899px) { .btn-circulo { width: 108px; height: 108px; font-size: .8125rem; } }
+@media (max-width: 899px) { .btn-circulo { width: 108px; height: 108px; padding: 0 14px; gap: 6px; font-size: .8125rem; } }
 
 /* ───────── Cabecera pública flotante ───────── */
 .site-header {
@@ -192,6 +192,8 @@ body.sitio .btn-ghost:hover { border-color: currentColor; }
 @keyframes flota { from { transform: translateY(-8px) rotate(-.6deg); } to { transform: translateY(10px) rotate(.6deg); } }
 @keyframes halo { from { opacity: .55; transform: translate(-50%, -50%) scale(.94); } to { opacity: 1; transform: translate(-50%, -50%) scale(1.06); } }
 @media (prefers-reduced-motion: reduce) { .fogata-halo, .fogata { animation: none; } }
+/* En el celular la fogata va debajo de la marca, sin tapar las letras */
+@media (max-width: 599px) { .fogata-zona { margin-top: var(--s4); } }
 
 /* Piso de la portada: el mensaje, la llamada y la nota chica */
 .hero-piso {
