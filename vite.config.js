@@ -1,6 +1,11 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { readFileSync } from "node:fs";
+
+// La misma Content-Security-Policy que publica Vercel (web/vercel.json), para notar en `npm run preview` si algo la rompe.
+const CSP = (JSON.parse(readFileSync(new URL("./web/vercel.json", import.meta.url), "utf8")).headers[0].headers.find((h) => h.key === "Content-Security-Policy") || {}).value;
 
 // Las librerías de web/ (formato.js, canasta-lib.js…) son UMD: sirven en Node (tests) y en el navegador.
 // Acá se las fuerza a registrarse en `window` aunque el empaquetador las trate como CommonJS.
@@ -15,11 +20,22 @@ const umdComoGlobal = {
 
 const web = resolve(import.meta.dirname, "web");
 
+const versionServiceWorker = {
+  name: "version-service-worker",
+  apply: "build",
+  async closeBundle() {
+    const archivo = resolve(web, "dist/sw.js");
+    const contenido = await readFile(archivo, "utf8");
+    const version = `hornalla-${new Date().toISOString().replace(/[:.]/g, "-")}`;
+    await writeFile(archivo, contenido.replace("__HORNALLA_VERSION__", version));
+  },
+};
+
 export default defineConfig({
   root: web,
-  plugins: [react(), umdComoGlobal],
+  plugins: [react(), umdComoGlobal, versionServiceWorker],
   server: { port: 4173, strictPort: true },
-  preview: { port: 4173 },
+  preview: { port: 4173, headers: CSP ? { "Content-Security-Policy": CSP } : {} },
   build: {
     outDir: "dist",
     emptyOutDir: true,

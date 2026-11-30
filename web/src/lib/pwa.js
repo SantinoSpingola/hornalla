@@ -37,11 +37,10 @@ function mostrarBoton() {
     // Sin almacenamiento: igual mostramos el botón.
   }
 
-  boton = document.createElement("button");
-  boton.type = "button";
+  boton = document.createElement("div");
   boton.className = "instalar-app";
   boton.innerHTML =
-    '<img src="/icon-192.png" alt="" width="22" height="22" aria-hidden="true"><span>Instalar Hornalla</span><span class="cerrar" role="button" aria-label="Ahora no" tabindex="0">×</span>';
+    '<button type="button"><img src="/icon-192.png" alt="" width="22" height="22" aria-hidden="true"><span>Instalar Hornalla</span></button><button type="button" class="cerrar" aria-label="Ahora no">×</button>';
 
   boton.addEventListener("click", async (evento) => {
     if (evento.target.closest(".cerrar")) {
@@ -53,7 +52,7 @@ function mostrarBoton() {
       quitarBoton();
       return;
     }
-    if (!eventoInstalar) return;
+    if (!evento.target.closest("button") || !eventoInstalar) return;
     eventoInstalar.prompt();
     const eleccion = await eventoInstalar.userChoice;
     eventoInstalar = null;
@@ -65,13 +64,6 @@ function mostrarBoton() {
       }
     }
     quitarBoton();
-  });
-
-  boton.addEventListener("keydown", (evento) => {
-    if (evento.key === "Enter" || evento.key === " ") {
-      evento.preventDefault();
-      boton.click();
-    }
   });
 
   document.body.appendChild(boton);

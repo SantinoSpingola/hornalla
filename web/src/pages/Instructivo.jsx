@@ -4,7 +4,7 @@ import { esWeb } from "../lib/util.js";
 const LAST = D.periodos.length - 1;
 const MES = F.periodoLabel(D.ultimoPeriodo, true);
 
-// Un ejemplo oficial del INDEC: el hogar de 5 personas (tercer hogar tipo).
+// Un ejemplo del INDEC: el hogar de 5 personas (tercer hogar tipo).
 function ejemplo() {
   const h = C.hogaresEjemplo[2], sel = {};
   Object.keys(h.miembros).forEach((id) => {
@@ -23,7 +23,7 @@ export default function Instructivo() {
       <p className="no-print" style={{ marginBottom: 24 }}><a href="herramienta.html">← Volver a la herramienta</a> · <button type="button" className="btn btn-sm" onClick={() => window.print()}>Imprimir</button></p>
       <p className="small muted">Hornalla · herramienta gratuita</p>
       <h1 style={{ marginTop: 8 }}>Cuánto cuesta dar de comer, en 5 pasos</h1>
-      <p className="sub">Para comedores, merenderos, ollas populares y organizaciones. Usa los valores oficiales del INDEC. No pide datos personales y lo que cargás queda solo en tu navegador.</p>
+      <p className="sub">Para comedores, merenderos, ollas populares y organizaciones. Usa los valores del INDEC. No pide datos personales y lo que cargás queda solo en tu navegador.</p>
 
       <ol className="steps">
         <li><div><b>Entrá a la herramienta</b>Desde el celular o la computadora: <strong>{url}</strong></div></li>
@@ -34,10 +34,10 @@ export default function Instructivo() {
       </ol>
 
       <div className="card example">
-        <p className="small"><strong>Un ejemplo oficial del INDEC:</strong> un hogar de 5 personas (un varón y una mujer de 30 años y tres hijos de 1, 3 y 5 años).</p>
+        <p className="small"><strong>Un ejemplo del INDEC:</strong> un hogar de 5 personas (un varón y una mujer de 30 años y tres hijos de 1, 3 y 5 años).</p>
         <p className="small muted" style={{ marginTop: 8 }}>Suman <strong>{ex.ae}</strong> adultos equivalentes y alimentarlos todo el mes cuesta</p>
         <p className="hero-num">{ex.costo} por mes</p>
-        <p className="xs muted" style={{ marginTop: 8 }}>Valor de la canasta oficial del INDEC, {MES}.</p>
+        <p className="xs muted" style={{ marginTop: 8 }}>Valor de la canasta del INDEC, {MES}.</p>
       </div>
 
       <div className="callout warn" style={{ marginTop: 24 }}>

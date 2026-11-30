@@ -152,7 +152,7 @@ function Calcular({ c, irA }) {
       <div className="panel-head">
         <p className="eyebrow">Calculadora</p>
         <h1>Cuánto cuesta mantener la hornalla prendida</h1>
-        <p>Cargá cuántas personas comen, por edad. Calculamos cuánto cuesta alimentarlas con la canasta básica alimentaria oficial del INDEC ({EDICION}). Tus datos se guardan solo en este navegador.</p>
+        <p>Cargá cuántas personas comen, por edad. Calculamos cuánto cuesta alimentarlas con la canasta básica alimentaria del INDEC ({EDICION}). Tus datos se guardan solo en este navegador.</p>
       </div>
 
       <div className="grid-2">
@@ -162,7 +162,7 @@ function Calcular({ c, irA }) {
             <p className="sub">Cargá cuántas hay de cada edad. Si no sabés la edad exacta, poné la más cercana. No hace falta anotar nombres.</p>
             <div className="row-end" style={{ marginTop: 16 }}>
               <div className="field" style={{ flex: 1, minWidth: 220 }}>
-                <label htmlFor="selEjemplo">Probar con un ejemplo oficial del INDEC</label>
+                <label htmlFor="selEjemplo">Probar con un ejemplo del INDEC</label>
                 <select id="selEjemplo" className="select" value={ejemplo} onChange={(ev) => cargarEjemplo(ev.target.value)}>
                   <option value="">Elegir un ejemplo…</option>
                   {C.hogaresEjemplo.map((h) => <option key={h.id} value={h.id}>{h.etq}</option>)}
@@ -213,7 +213,7 @@ function Calcular({ c, irA }) {
               {hay && <div><dt>Por persona por día</dt><dd>{F.pesos(c.porPersonaDia)}</dd></div>}
               {hay && <div><dt>Hace un año costaba</dt><dd>{F.pesos(C.costoMensual(D.cba[LAST - 12], c.t.ae, c.v.dias, c.v.porcion))}</dd></div>}
               {hay && <div><dt>Cuánto subió en un año</dt><dd>{F.pct(D.cbaVIA[LAST])}</dd></div>}
-              <div><dt>Canasta oficial por adulto equivalente</dt><dd>{F.pesos(CBA)}</dd></div>
+              <div><dt>Canasta del INDEC por adulto equivalente</dt><dd>{F.pesos(CBA)}</dd></div>
             </dl>
             <div className="btn-group" style={{ marginTop: 20 }}>
               <button type="button" className="btn btn-primary btn-block" disabled={!hay} onClick={() => irA("presupuesto")}>Seguir con el presupuesto →</button>
@@ -889,27 +889,35 @@ function promptIA(c, canal, faltan = 0) {
   const platos = Math.max(1, personas * dias);
   const porPlato = c.costo / platos;
 
-  const datos = [
+  const org = [
     `- Organización: ${e.org.nombre || "un comedor de barrio (completar el nombre)"}`,
     `- Personas que comen: ${F.num(personas, 0)}`,
     `- Días al mes que abre: ${dias}`,
+  ];
+  if (faltan > 0) org.push(`- Lo que falta reunir este mes: $ ${F.num(Math.round(faltan), 0)}`);
+  if (e.org.mensaje) org.push(`- En una frase, qué hace: ${e.org.mensaje}`);
+
+  const referencia = [
     `- Costo mensual estimado: $ ${F.num(Math.round(c.costo), 0)} (canasta básica alimentaria del INDEC, ${EDICION}, Gran Buenos Aires)`,
     `- Costo por plato: $ ${F.num(Math.round(porPlato / 10) * 10, 0)}`,
   ];
-  if (faltan > 0) datos.push(`- Lo que falta reunir este mes: $ ${F.num(Math.round(faltan), 0)}`);
-  if (e.org.mensaje) datos.push(`- En una frase, qué hace: ${e.org.mensaje}`);
 
   return [
     `Escribí ${CANALES_IA.find((x) => x.id === canal)?.guia || CANALES_IA[0].guia}.`,
     "",
-    "Estos son los datos reales. No inventes otros: si falta algo, dejá un espacio entre corchetes para completarlo.",
+    "Estos son los datos reales de la organización. No inventes otros: si falta algo, dejá un espacio entre corchetes para completarlo.",
     "",
-    ...datos,
+    "Datos de la organización:",
+    ...org,
+    "",
+    "Estimación de referencia (no es lo que gastamos):",
+    ...referencia,
     "",
     "Reglas:",
     "- Español rioplatense, cercano y respetuoso. Nada de lástima, dramatismo ni culpa.",
     "- No inventes números, nombres, direcciones, teléfonos ni promesas.",
     "- Nada de urgencia falsa ni de frases como «última oportunidad».",
+    "- Presentá el costo como una estimación de referencia hecha con datos públicos del INDEC, nunca como el gasto real de la organización.",
     "- Aclará que los cálculos salen de datos públicos del INDEC y que Hornalla no recibe donaciones.",
     "- Cerrá con una sola acción concreta y fácil de hacer.",
     "- No incluyas datos personales de nadie, ni de quienes comen ni de quienes donan.",
@@ -940,6 +948,7 @@ function PromptIA({ c, mes }) {
       </div>
       <label className="visually-hidden" htmlFor="promptIA">Pedido para la IA</label>
       <textarea id="promptIA" className="input" readOnly rows={9} value={texto} style={{ marginTop: 12, fontFamily: "inherit", fontSize: ".875rem", lineHeight: 1.5, resize: "vertical" }} />
+      <p className="hint" style={{ marginTop: 8 }}>Lo que pegues en una IA lo procesa la empresa que la ofrece. No agregues nombres, teléfonos ni datos de quienes comen o donan.</p>
       <div className="btn-group" style={{ marginTop: 12 }}>
         <button type="button" className="btn btn-primary btn-block" disabled={!listo} onClick={() => copiar(texto, "Pedido copiado. Pegalo en la IA que uses.")}>Copiar pedido</button>
       </div>
@@ -1157,7 +1166,7 @@ function App() {
               <a className="nav-item" href="instructivo.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.500h8l4 4v15H6zM14 2.500v4h4M9 12h6M9 16h6" /></svg><span>Instructivo para imprimir</span><svg className="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9" /></svg></a>
             </div>
           </div>
-          <div className="side-foot"><strong>Datos oficiales del INDEC</strong>Canasta básica alimentaria, edición <span className="edicion">{EDICION}</span>. Proyecto independiente, no oficial.</div>
+          <div className="side-foot"><strong>Datos del INDEC</strong>Canasta básica alimentaria, edición <span className="edicion">{EDICION}</span>. Proyecto independiente, no oficial.</div>
         </aside>
 
         <div className="content">

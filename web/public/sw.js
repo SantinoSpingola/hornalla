@@ -5,10 +5,11 @@
  * y los archivos que ya se visitaron. No hay datos de personas ni analíticas:
  * el service worker solo copia archivos públicos del propio sitio.
  *
- * Para publicar una versión nueva, cambiar VERSION. Las copias viejas se borran solas.
+ * El build reemplaza el marcador de versión. Las copias viejas se borran solas.
  */
-const VERSION = "hornalla-v1";
+const VERSION = "__HORNALLA_VERSION__";
 const CACHE = VERSION + "-estatico";
+const MAXIMO_ENTRADAS = 80;
 
 // Páginas que se guardan apenas se instala (si alguna falla, sigue igual).
 const PAGINAS = [
@@ -59,8 +60,25 @@ function seGuarda(url) {
   );
 }
 
+function sePuedeGuardar(respuesta) {
+  return respuesta && respuesta.status === 200 && respuesta.type === "basic";
+}
+
+async function guardarEnCache(pedido, respuesta) {
+  const cache = await caches.open(CACHE);
+  await cache.put(pedido, respuesta);
+  // Las páginas guardadas al instalar nunca se borran: son las que abren sin conexión.
+  const fijas = new Set(PAGINAS.map((ruta) => new URL(ruta, self.location.origin).href));
+  const borrables = (await cache.keys()).filter((clave) => !fijas.has(clave.url));
+  const sobrantes = borrables.length - MAXIMO_ENTRADAS;
+  if (sobrantes > 0) {
+    await Promise.all(borrables.slice(0, sobrantes).map((clave) => cache.delete(clave)));
+  }
+}
+
 self.addEventListener("fetch", (evento) => {
   const pedido = evento.request;
+  if (pedido.headers.has("Range") || pedido.destination === "video" || pedido.destination === "audio") return;
   if (pedido.method !== "GET") return;
 
   const url = new URL(pedido.url);
@@ -73,9 +91,8 @@ self.addEventListener("fetch", (evento) => {
     evento.respondWith(
       fetch(pedido)
         .then((respuesta) => {
-          if (respuesta && respuesta.ok) {
-            const copia = respuesta.clone();
-            caches.open(CACHE).then((cache) => cache.put(pedido, copia));
+          if (sePuedeGuardar(respuesta)) {
+            guardarEnCache(pedido, respuesta.clone()).catch(() => {});
           }
           return respuesta;
         })
@@ -92,9 +109,8 @@ self.addEventListener("fetch", (evento) => {
     caches.match(pedido).then((guardada) => {
       if (guardada) return guardada;
       return fetch(pedido).then((respuesta) => {
-        if (respuesta && respuesta.ok && respuesta.type === "basic") {
-          const copia = respuesta.clone();
-          caches.open(CACHE).then((cache) => cache.put(pedido, copia));
+        if (sePuedeGuardar(respuesta)) {
+          guardarEnCache(pedido, respuesta.clone()).catch(() => {});
         }
         return respuesta;
       });

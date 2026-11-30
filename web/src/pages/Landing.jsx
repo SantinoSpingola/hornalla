@@ -8,7 +8,7 @@ import CountUp from "../components/react-bits/CountUp/CountUp.jsx";
 import { ScrollVelocity } from "../components/react-bits/ScrollVelocity/ScrollVelocity.jsx";
 import { reducirMovimiento } from "../lib/util.js";
 
-/* ───────── cifras con datos oficiales (segundo plano: se citan, no encabezan) ───────── */
+/* ───────── cifras con datos del INDEC (segundo plano: se citan, no encabezan) ───────── */
 const LAST = D.periodos.length - 1;
 const CBA = D.cba[LAST];
 const SUBE = D.cbaVIA[LAST];
@@ -25,11 +25,11 @@ function Pesos({ valor, duracion = 1.1 }) {
 
 /** La fogata animada de la portada (web/public/fogata.webm, con transparencia). Centrada y flotando. */
 function Fogata() {
-  if (reducirMovimiento()) return <div className="fogata"><img className="fogata-video" src="/fogata-poster.png" alt="" aria-hidden="true" /></div>;
+  if (reducirMovimiento() || navigator.connection?.saveData || ["slow-2g", "2g", "3g"].includes(navigator.connection?.effectiveType)) return <div className="fogata"><img className="fogata-video" src="/fogata-poster.png" alt="" aria-hidden="true" /></div>;
   return (
     <div className="fogata">
       <div className="fogata-halo" aria-hidden="true" />
-      <video className="fogata-video" autoPlay loop muted playsInline preload="auto" poster="/fogata-poster.png" aria-hidden="true" disablePictureInPicture>
+      <video className="fogata-video" autoPlay loop muted playsInline preload="metadata" poster="/fogata-poster.png" aria-hidden="true" disablePictureInPicture>
         <source src="/fogata.webm" type="video/webm" />
       </video>
     </div>
@@ -97,14 +97,21 @@ const SERVICIOS = [
     titulo: "Calcular cuánto cuesta dar de comer",
     href: "herramienta.html#calcular",
     enlace: "Calcular",
-    texto: "Cargás cuántas personas comen, por edad y sexo, y calculamos el costo mensual con la canasta básica alimentaria oficial. Los resultados coinciden al centavo con los hogares tipo que publica el INDEC.",
+    texto: "Cargás cuántas personas comen, por edad y sexo, y calculamos el costo mensual con la canasta básica alimentaria del INDEC. Los resultados coinciden al centavo con los hogares tipo que publica el INDEC.",
   },
   {
     icono: <path d="M3 7h17v13H3zM3 7V4h14v3M15.5 13.5h2.5" />,
     titulo: "Organizar el mes",
     href: "herramienta.html#presupuesto",
     enlace: "Organizar",
-    texto: "Presupuesto de ingresos y gastos, despensa con lo que falta (y un pedido listo para WhatsApp) y registro de raciones servidas. Solo cantidades, nunca nombres.",
+    texto: "Presupuesto de ingresos y gastos, inventario de compras, donaciones y consumos, y registro de raciones servidas. Sin nombres de personas.",
+  },
+  {
+    icono: <><path d="M4 10h16v2a8 8 0 0 1-16 0v-2zM7 7h10M9 4h6" /><path d="M8 20h8" /></>,
+    titulo: "Organizar las comidas",
+    href: "herramienta.html#comidas",
+    enlace: "Ver comidas",
+    texto: "Guardá tus recetas, escalá los ingredientes según las personas, descontalos de la despensa y armá la lista de compras.",
   },
   {
     icono: <><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="5.5" r="2.5" /><circle cx="18" cy="18.5" r="2.5" /><path d="M8.2 10.8l7.6-4M8.2 13.2l7.6 4" /></>,
@@ -124,8 +131,8 @@ const SERVICIOS = [
 
 /** A quién ayuda y cómo, antes de hablar de datos. */
 const PARA_QUIEN = [
-  { n: "01", titulo: "Comedores", texto: "El costo del mes sale en segundos, con valores oficiales. El tiempo que no va en planillas, va en la gente que come." },
-  { n: "02", titulo: "Merenderos y ollas", texto: "Presupuesto, despensa y el pedido para WhatsApp quedan listos sin repetir cuentas ni revisar planillas cada semana." },
+  { n: "01", titulo: "Comedores", texto: "El costo del mes sale en segundos, con valores que publica el INDEC. El tiempo que no va en planillas, va en la gente que come." },
+  { n: "02", titulo: "Merenderos y ollas", texto: "Organizá el presupuesto, el inventario y las comidas, y prepará un pedido para WhatsApp." },
   { n: "03", titulo: "Bancos de alimentos", texto: "Números claros para coordinar y rendir cuentas, sin pasar horas con tareas que se repiten todos los meses." },
   { n: "04", titulo: "Quien quiere ayudar", texto: "Ve, en alimentos y días de comida, qué logra su aporte y elige dónde ayudar con confianza." },
 ];
@@ -160,7 +167,7 @@ export default function Landing() {
 
             <div className="hero-piso">
               <div className="hero-centro">
-                <h1 id="h-hero">La tecnología y la IA, al servicio de <mark><span>quienes dan de comer.</span></mark></h1>
+                <h1 id="h-hero">Cuentas del mes, despensa, pedidos y página para donantes, <mark><span>gratis para quienes dan de comer.</span></mark></h1>
                 <p className="hero-lead">
                   Hornalla ayuda a <strong>comedores, merenderos y ollas populares</strong> a hacer en segundos las cuentas,
                   los pedidos y las páginas que hoy se escriben a mano, para que ese tiempo vaya a la gente.
@@ -205,9 +212,9 @@ export default function Landing() {
               <div className="split">
                 <Reveal className="prose">
                   <p className="big">Me llamo Santino Spingola y hago Hornalla por mi cuenta, de forma independiente y gratuita.</p>
-                  <p>Creo que la tecnología y la IA no tienen que quedar solo para las empresas grandes. Pueden estar al servicio de quien menos tiene: que un comedor tenga, gratis, lo que antes era tiempo perdido en tareas repetitivas, y pueda usar ese tiempo en la gente.</p>
+                  <p>Creo que la tecnología puede ayudar a las organizaciones a dedicar menos tiempo a tareas repetitivas y más tiempo a la gente.</p>
                   <p>Eso es lo que más me llama de esto: <strong>que las cuentas no le quiten tiempo a la comida</strong>. Quiero ayudar de la forma más concreta que sé, que es hacer herramientas que funcionen, se puedan comprobar y respeten a las personas.</p>
-                  <p>No soy un organismo del Estado ni estoy afiliado al INDEC: uso los datos abiertos que el INDEC publica en su API oficial y los traduzco en algo que sirva el lunes a la mañana. No cobro, no vendo publicidad ni pido datos personales. Y no soy quien da de comer: eso lo hacen cada día las organizaciones. Yo les ahorro cuentas. Cuando toca pedir ayuda, te preparo el pedido para que una IA te ayude a redactarlo; lo revisás y lo firmás vos.</p>
+                  <p>No soy un organismo del Estado ni estoy afiliado al INDEC: uso los datos abiertos que el INDEC publica en su API y los traduzco en algo que sirva el lunes a la mañana. No cobro, no vendo publicidad ni pido datos personales. Y no soy quien da de comer: eso lo hacen cada día las organizaciones. Yo les ahorro cuentas. Cuando toca pedir ayuda, preparo un texto con tus números. Si querés, podés copiarlo en una IA externa para que te ayude a redactar un borrador; lo revisás y lo firmás vos. Hornalla no envía nada.</p>
                 </Reveal>
                 <Reveal delay={1}>
                   <p className="eyebrow" style={{ marginBottom: "var(--s3)" }}>Cómo trabajo</p>
@@ -228,7 +235,7 @@ export default function Landing() {
             <Reveal className="panel-head">
               <p className="eyebrow">Las herramientas</p>
               <h2>Lo repetitivo, <mark><span>resuelto por la tecnología.</span></mark></h2>
-              <p>Simple, desde el celular y sin instalar nada. Y cuando toque pedir ayuda, te preparamos el pedido con tus números para pegarlo en la IA que uses: nada sale sin tu revisión.</p>
+              <p>Simple, desde el celular y sin instalar nada. Para pedir ayuda, podés copiar el texto con tus números en una IA externa y revisar el borrador. Es opcional: Hornalla no envía nada.</p>
             </Reveal>
             <div className="panel-in">
               <div className="grid-srv">
@@ -244,9 +251,9 @@ export default function Landing() {
               <Reveal>
                 <ol className="steps-h">
                   <li><h3>Cargá a tu grupo</h3><p>Cuántas personas comen, por edad. No hace falta anotar nombres.</p></li>
-                  <li><h3>Mirá cuánto cuesta</h3><p>Con la canasta oficial del INDEC, para todo el mes y por ración.</p></li>
-                  <li><h3>Organizá y pedí mejor</h3><p>Presupuesto, despensa y el pedido con tus números, listo para pegar en una IA o en WhatsApp.</p></li>
-                  <li><h3>Compartí tu página</h3><p>Enlace y QR para quienes quieran ayudar y, si querés, tu lugar en el mapa.</p></li>
+                  <li><h3>Mirá cuánto cuesta</h3><p>Con la canasta del INDEC como referencia, para todo el mes y por ración.</p></li>
+                  <li><h3>Organizá la cocina</h3><p>Cargá presupuesto e inventario, escalá tus recetas y armá la lista de compras.</p></li>
+                  <li><h3>Compartí tu página</h3><p>Prepará tu pedido y compartí el enlace y QR para quienes quieran ayudar; si querés, sumate al mapa.</p></li>
                 </ol>
               </Reveal>
             </div>
@@ -260,9 +267,11 @@ export default function Landing() {
                 <Reveal className="panel oscuro">
                   <h3>Qué incluye</h3>
                   <ul className="checklist">
-                    <li>Calculadora de costo mensual con la canasta del INDEC<small>Por edad y sexo, con la tabla oficial de adultos equivalentes.</small></li>
+                    <li>Calculadora de costo mensual con la canasta del INDEC<small>Por edad y sexo, con la tabla de adultos equivalentes del INDEC.</small></li>
                     <li>Presupuesto del mes<small>Ingresos, gastos y hasta cuándo alcanza lo reunido.</small></li>
-                    <li>Despensa y pedido para WhatsApp<small>Lo que tenés contra lo que necesitás, con cantidades oficiales.</small></li>
+                    <li>Despensa<small>Inventario real con nombres libres, compras, donaciones, consumos y vencimientos opcionales.</small></li>
+                    <li>Comidas<small>Recetas propias que se escalan, descuentan del inventario y arman la lista de compras.</small></li>
+                    <li>Pedido para compartir por WhatsApp</li>
                     <li>Registro de raciones y costo por ración</li>
                     <li>Página para donantes con enlace, QR y afiche para imprimir</li>
                     <li>Copia de seguridad de tus datos</li>
@@ -334,8 +343,8 @@ export default function Landing() {
                 <details><summary>¿Qué pasa con los datos que cargo?</summary><p>Quedan solo en tu navegador, en tu dispositivo. No hay servidor ni base de datos con tus datos. Por eso conviene descargar una <strong>copia de seguridad</strong> desde la sección Compartir de la herramienta.</p></details>
                 <details><summary>¿Hornalla recibe donaciones?</summary><p>No. Hornalla <strong>no recibe, procesa ni verifica donaciones</strong>: las transferencias van directo de quien dona a la cuenta de la organización.</p></details>
                 <details><summary>¿Es un servicio oficial?</summary><p>No. Es un proyecto independiente de una persona: no es del INDEC ni de ningún organismo. Usa los datos abiertos que el INDEC publica en su API, y los resultados coinciden con los de los hogares tipo que ese organismo difunde.</p></details>
-                <details><summary>¿De dónde salen los números?</summary><p>De la canasta básica alimentaria del INDEC para el Gran Buenos Aires, la tabla oficial de adultos equivalentes y los precios promedio de la API del INDEC. Se actualizan con cada nuevo índice mensual.</p></details>
-                <details><summary>¿Sirve para mi provincia?</summary><p>Sí, con una aclaración: el valor oficial de canasta disponible es el del Gran Buenos Aires, así que en otras regiones el costo es una referencia. Comprar al por mayor o recibir donaciones en especie también lo cambia.</p></details>
+                <details><summary>¿De dónde salen los números?</summary><p>De la canasta básica alimentaria del INDEC para el Gran Buenos Aires, la tabla de adultos equivalentes del INDEC y los precios promedio de la API del INDEC. Se actualizan con cada nuevo índice mensual.</p></details>
+                <details><summary>¿Sirve para mi provincia?</summary><p>Sí, con una aclaración: el valor de la canasta disponible es el del Gran Buenos Aires, así que en otras regiones el costo es una referencia. Comprar al por mayor o recibir donaciones en especie también lo cambia.</p></details>
                 <details><summary>¿Cómo sumo mi organización al mapa?</summary><p>Escribinos con el botón «Sumá tu organización». Hablamos con vos, acordamos qué datos mostrar y registramos tu consentimiento por escrito. Podés pedir cambios o la baja cuando quieras.</p></details>
               </Reveal>
             </div>

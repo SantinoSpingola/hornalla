@@ -42,3 +42,9 @@ Estado de partida: 106 tests pasan, el build compila, la actualización mensual 
 | F4 y L4 | Quedan para después (F4 con tests; L4 es una imagen). | |
 
 Cada tarea toca archivos distintos para que las ramas se puedan mezclar sin conflictos.
+
+## 5. Estado (30-nov-2026)
+
+Hechas y mezcladas en `main`: E1, E2, E3, E4, E5, F1, F2, F3, L1, L2 y L3 (tareas A, B, C y D de Codex y OpenCode, con dos retoques: el service worker no borra las páginas base al podar la caché, y CSS para los botones del aviso de instalación). De paso se arregló que el `<title>` y las descripciones de las cinco páginas tenían los acentos rotos desde la migración a React.
+
+Pendientes: F4 (unidades en la despensa, con tests) y L4 (`og.png`).

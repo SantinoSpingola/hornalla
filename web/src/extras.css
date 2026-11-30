@@ -67,6 +67,8 @@ h2 .split-parent { display: inline; }
   animation: aparece 320ms var(--ease) both;
 }
 .instalar-app:hover { border-color: #161810; }
+.instalar-app > button { appearance: none; display: inline-flex; align-items: center; gap: 8px; padding: 0; margin: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.instalar-app > button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 6px; }
 .instalar-app img { display: block; width: 22px; height: 22px; border-radius: 7px; }
 .instalar-app .cerrar { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; margin-left: 2px; color: #5d6252; font-size: 1.125rem; font-weight: 400; line-height: 1; }
 .instalar-app .cerrar:hover { color: #161810; }
