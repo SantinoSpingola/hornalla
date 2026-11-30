@@ -25,6 +25,7 @@ export function SiteHeader({ actual }) {
           <a href="mapa.html" aria-current={actual === "mapa" ? "page" : undefined}>Mapa</a>
           <a href="instructivo.html">Instructivo</a>
           <a href="./#preguntas">Preguntas</a>
+          <a href="entrar.html">Entrar</a>
         </nav>
         <div className="header-cta">
           <a className="btn btn-acento" href="herramienta.html">Usar la herramienta →</a>

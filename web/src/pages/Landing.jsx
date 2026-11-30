@@ -177,7 +177,7 @@ export default function Landing() {
                   <a className="btn btn-ghost btn-lg" href="mapa.html">Ver el mapa</a>
                   <a className="btn-circulo" href="instructivo.html"><span aria-hidden="true">▶</span> Cómo funciona</a>
                 </div>
-                <p className="hero-line">Gratis, sin registro, sin publicidad y sin datos personales. Trabaja con lo que ustedes anotan; la canasta del INDEC queda solo como referencia de costos.</p>
+                <p className="hero-line">Gratis, sin registro obligatorio, sin publicidad y sin datos personales. Trabaja con lo que ustedes anotan; la canasta del INDEC queda solo como referencia de costos.</p>
               </div>
             </div>
           </section>
@@ -222,7 +222,7 @@ export default function Landing() {
                     <li><div><h3>Las organizaciones, primero</h3><p>Ellas son quienes dan de comer. Hornalla es una herramienta a su servicio, no la protagonista.</p></div></li>
                     <li><div><h3>Datos que se pueden comprobar</h3><p>Cada número sale de datos públicos y se puede verificar. Digo los límites antes de que alguien los marque.</p></div></li>
                     <li><div><h3>Cero datos de las personas</h3><p>No pido ni guardo nombres de quienes comen ni de quienes donan. Sin fotos, y nunca de niñas y niños.</p></div></li>
-                    <li><div><h3>Gratis y sin letra chica</h3><p>Sin publicidad, sin registro, sin versión paga. Lo que cargás queda en tu dispositivo.</p></div></li>
+                    <li><div><h3>Gratis y sin letra chica</h3><p>Sin publicidad, sin registro obligatorio, sin versión paga. Lo que cargás queda en tu dispositivo; si creás una cuenta, también en la nube.</p></div></li>
                     <li><div><h3>Neutral con todas</h3><p>Comedores de iglesias, de organizaciones sociales, de vecinos o de ONG: se ofrece igual a todas.</p></div></li>
                   </ol>
                 </Reveal>
@@ -275,6 +275,7 @@ export default function Landing() {
                     <li>Registro de raciones y costo por ración</li>
                     <li>Página para donantes con enlace, QR y afiche para imprimir</li>
                     <li>Copia de seguridad de tus datos</li>
+                    <li>Cuenta opcional para usar tus datos en varios dispositivos y con tu equipo<small>Gratis. La base no guarda datos de quienes comen ni de quienes donan.</small></li>
                     <li>Un lugar en el mapa, si querés y con tu consentimiento</li>
                   </ul>
                 </Reveal>
@@ -282,7 +283,7 @@ export default function Landing() {
                   <h3>Qué no hacemos</h3>
                   <ul className="checklist no">
                     <li>No recibimos ni procesamos donaciones<small>Las transferencias van directo de quien dona a la cuenta de la organización.</small></li>
-                    <li>No pedimos datos personales<small>Sin registro, sin cookies y sin analíticas.</small></li>
+                    <li>No pedimos datos personales<small>Sin registro obligatorio, sin cookies y sin analíticas. La cuenta opcional solo pide un mail; la base no guarda datos de quienes comen ni de quienes donan.</small></li>
                     <li>No verificamos a las organizaciones desde la herramienta<small>Solo en el mapa hay una verificación hecha por una persona, y lo decimos.</small></li>
                     <li>No somos una guía nutricional<small>La canasta es una referencia estadística, no un menú.</small></li>
                     <li>Hoy solo usamos valores del Gran Buenos Aires<small>El INDEC no publica en su API el valor de la canasta para otras regiones: en el resto del país el costo es una referencia.</small></li>
@@ -338,9 +339,9 @@ export default function Landing() {
             <div className="sec-in">
               <Reveal className="panel-head"><p className="eyebrow">Preguntas frecuentes</p><h2 id="h-faq">Lo que más nos preguntan.</h2></Reveal>
               <Reveal className="faq">
-                <details><summary>¿Cuesta algo usar Hornalla?</summary><p>No. Es gratis, sin registro y sin publicidad.</p></details>
-                <details><summary>¿Hornalla usa IA?</summary><p>Hornalla no tiene IA propia y no envía nada a ningún servidor. Lo que hace: cuando armás tu página, te prepara un pedido con tus números reales para que lo pegues en la IA que uses (ChatGPT, Gemini, Claude…) y te dé un borrador. Lo que la IA devuelva lo revisás y lo decidís vos.</p></details>
-                <details><summary>¿Qué pasa con los datos que cargo?</summary><p>Quedan solo en tu navegador, en tu dispositivo. No hay servidor ni base de datos con tus datos. Por eso conviene descargar una <strong>copia de seguridad</strong> desde la sección Compartir de la herramienta.</p></details>
+                <details><summary>¿Cuesta algo usar Hornalla?</summary><p>No. Es gratis, sin registro obligatorio y sin publicidad.</p></details>
+                <details><summary>¿Hornalla usa IA?</summary><p>Hornalla no tiene IA propia y no envía tus datos a ninguna IA. Lo que hace: cuando armás tu página, te prepara un pedido con tus números reales para que lo pegues en la IA que uses (ChatGPT, Gemini, Claude…) y te dé un borrador. Lo que la IA devuelva lo revisás y lo decidís vos.</p></details>
+                <details><summary>¿Qué pasa con los datos que cargo?</summary><p>Sin cuenta, quedan solo en tu navegador, en tu dispositivo: por eso conviene descargar una <strong>copia de seguridad</strong> desde la sección Compartir de la herramienta. Si querés, creá una cuenta gratis para usar tus datos en varios dispositivos y con tu equipo; la base no guarda datos de quienes comen ni de quienes donan.</p></details>
                 <details><summary>¿Hornalla recibe donaciones?</summary><p>No. Hornalla <strong>no recibe, procesa ni verifica donaciones</strong>: las transferencias van directo de quien dona a la cuenta de la organización.</p></details>
                 <details><summary>¿Es un servicio oficial?</summary><p>No. Es un proyecto independiente de una persona: no es del INDEC ni de ningún organismo. Usa los datos abiertos que el INDEC publica en su API, y los resultados coinciden con los de los hogares tipo que ese organismo difunde.</p></details>
                 <details><summary>¿De dónde salen los números?</summary><p>De la canasta básica alimentaria del INDEC para el Gran Buenos Aires, la tabla de adultos equivalentes del INDEC y los precios promedio de la API del INDEC. Se actualizan con cada nuevo índice mensual.</p></details>

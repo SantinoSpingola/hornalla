@@ -3,6 +3,8 @@ import { Canasta as C, DATA as D, Formato as F, Org as O, Donante as DN, Tarjeta
 import { CONTACTO, WSP, PILOTO } from "../lib/contacto.js";
 import { cap, descargarTexto, digitos, esAppInstalada, esWeb, fechaCorta, fechaDia, imprimir, leerMonto, mesValido, miles, svgQR } from "../lib/util.js";
 import { store, useEstado } from "../hooks/useEstado.js";
+import { organizacionActiva, alCambiarOrganizacion } from "../lib/organizacionActiva.js";
+import { useSync, sincronizarAhora, desvincular } from "../lib/sincronizar.js";
 import { ToastProvider, useCopiar, useToast } from "../components/Toast.jsx";
 import Logo from "../components/Logo.jsx";
 import "../../micro.js"; // microanimación de las cifras que cambian (ver micro.js)
@@ -134,6 +136,7 @@ function GrupoEdad({ gr, abierto, sel }) {
 
 function Calcular({ c, irA }) {
   const toast = useToast();
+  const { org } = useCuenta();
   const [ejemplo, setEjemplo] = useState("");
   const hay = c.t.personas > 0;
 
@@ -153,7 +156,7 @@ function Calcular({ c, irA }) {
       <div className="panel-head">
         <p className="eyebrow">Costo de referencia</p>
         <h1>Cuánto cuesta mantener la hornalla prendida</h1>
-        <p>Una referencia para pedir ayuda y armar el presupuesto, no tu gasto real (eso lo anotás en Despensa y Presupuesto). Cargá cuántas personas comen, por edad, y estimamos cuánto costaría alimentarlas con la canasta básica alimentaria del INDEC ({EDICION}). Tus datos se guardan solo en este navegador.</p>
+        <p>Una referencia para pedir ayuda y armar el presupuesto, no tu gasto real (eso lo anotás en Despensa y Presupuesto). Cargá cuántas personas comen, por edad, y estimamos cuánto costaría alimentarlas con la canasta básica alimentaria del INDEC ({EDICION}). {org ? "Tus datos se guardan en este dispositivo y se sincronizan con tu organización." : "Tus datos se guardan solo en este navegador."}</p>
       </div>
 
       <div className="grid-2">
@@ -962,6 +965,7 @@ function PromptIA({ c, mes }) {
 function Compartir({ c, mes, version, onCambioTotal }) {
   const toast = useToast();
   const copiar = useCopiar();
+  const { org } = useCuenta();
   const e = c.e;
   const url = urlDonar(c, mes);
   const qr = useMemo(() => svgQR(url), [url]);
@@ -979,6 +983,7 @@ function Compartir({ c, mes, version, onCambioTotal }) {
     if (!file) return;
     const rd = new FileReader();
     rd.onload = () => {
+      if (org && !window.confirm("Este dispositivo está vinculado a " + (org.nombre || "tu organización") + ". Importar una copia reemplaza los datos de la organización y se sube a la nube para todo el equipo. ¿Querés seguir?")) return;
       const res = store.importarJSON(String(rd.result));
       if (!res.ok) { toast(res.error); return; }
       onCambioTotal(); toast("Copia restaurada.");
@@ -1044,12 +1049,26 @@ function Compartir({ c, mes, version, onCambioTotal }) {
           </div>
           <div className="card">
             <h2>Copia de seguridad</h2>
-            <p className="sub">Tus datos están solo en este navegador. Descargá una copia seguido, sobre todo si cambiás de celular o limpiás el navegador.</p>
+            <p className="sub">{org ? "Con cuenta, tus datos también quedan guardados en la nube. " : "Tus datos están solo en este navegador. "}Descargá una copia seguido, sobre todo si cambiás de celular o limpiás el navegador.</p>
             <div className="btn-group" style={{ marginTop: 16 }}>
               <button type="button" className="btn btn-block" onClick={() => { descargarTexto("hornalla-copia-" + O.hoyISO() + ".json", store.exportarJSON(), "application/json"); toast("Copia descargada. Guardala en un lugar seguro."); }}>Descargar copia (JSON)</button>
               <label className="btn btn-block" htmlFor="fileImportar" style={{ cursor: "pointer" }}>Restaurar desde una copia</label>
               <input id="fileImportar" type="file" accept="application/json,.json" className="visually-hidden" onChange={(ev) => { importar(ev.target.files[0]); ev.target.value = ""; }} />
-              <button type="button" className="btn btn-block btn-danger btn-quiet" onClick={() => { if (window.confirm("¿Borrar TODOS tus datos de este navegador? No se puede deshacer. Si querés conservarlos, descargá antes una copia.")) { store.borrar(); onCambioTotal(); toast("Se borraron todos los datos."); } }}>Borrar todos mis datos</button>
+              <button
+                type="button"
+                className="btn btn-block btn-danger btn-quiet"
+                onClick={() => {
+                  if (org) {
+                    if (window.confirm("¿Quitar los datos de " + (org.nombre || "tu organización") + " de este dispositivo? Los datos de la nube y del resto del equipo no se tocan. Si querés conservarlos acá, descargá antes una copia.")) {
+                      desvincular({ borrarLocal: true });
+                      onCambioTotal();
+                      toast("Se quitaron los datos de este dispositivo. La nube no se tocó.");
+                    }
+                  } else if (window.confirm("¿Borrar TODOS tus datos de este navegador? No se puede deshacer. Si querés conservarlos, descargá antes una copia.")) {
+                    store.borrar(); onCambioTotal(); toast("Se borraron todos los datos.");
+                  }
+                }}
+              >{org ? "Quitar los datos de este dispositivo" : "Borrar todos mis datos"}</button>
             </div>
             {!store.persistente && <p className="callout warn" style={{ marginTop: 16 }}>Tu navegador no permite guardar datos acá (modo privado o bloqueado): <strong>lo que cargues se pierde al cerrar</strong>. Descargá la copia antes de salir.</p>}
           </div>
@@ -1094,6 +1113,60 @@ function BannerPiloto() {
   );
 }
 
+/* ───────── cuenta y sincronización ───────── */
+/** Organización vinculada a este dispositivo, solo si además hay sesión y nube (si no, todo sigue local). */
+function useCuenta() {
+  const [org, setOrg] = useState(organizacionActiva);
+  useEffect(() => alCambiarOrganizacion(setOrg), []);
+  const sync = useSync();
+  return { org: org && sync.estado !== "local" ? org : null, sync };
+}
+
+const ESTADOS_SYNC = {
+  al_dia: "Al día",
+  sincronizando: "Subiendo cambios…",
+  sin_conexion: "Sin conexión: se sube cuando vuelva",
+  error: "No se pudo sincronizar",
+};
+const ESTADOS_SYNC_CORTO = { al_dia: "Al día", sincronizando: "Subiendo…", sin_conexion: "Sin conexión", error: "Error" };
+
+/** Bloque de cuenta de la barra lateral (escritorio). */
+function CuentaLateral() {
+  const { org, sync } = useCuenta();
+  if (!org) {
+    return (
+      <div className="side-cuenta">
+        <p>Tus datos están solo en este dispositivo.</p>
+        <a href="entrar.html">Entrar o crear cuenta</a>
+      </div>
+    );
+  }
+  return (
+    <div className="side-cuenta">
+      <strong>{org.nombre || "Tu organización"}</strong>
+      <p className={"sync-estado " + sync.estado} role="status" aria-live="polite">
+        <i className="punto" aria-hidden="true" />{ESTADOS_SYNC[sync.estado] || ESTADOS_SYNC.al_dia}
+      </p>
+      {sync.estado === "error" && sync.error && <p className="sync-error">{sync.error}</p>}
+      {sync.estado === "error" && <button type="button" className="btn btn-sm" onClick={() => sincronizarAhora()}>Reintentar</button>}
+      <a href="cuenta.html">Mi cuenta</a>
+    </div>
+  );
+}
+
+/** Indicador mínimo de cuenta para la barra móvil. */
+function CuentaMovil() {
+  const { org, sync } = useCuenta();
+  if (!org) return <a className="mlink" href="entrar.html">Entrar</a>;
+  const corto = ESTADOS_SYNC_CORTO[sync.estado] || ESTADOS_SYNC_CORTO.al_dia;
+  return (
+    <a className="mlink mbar-cuenta" href="cuenta.html" aria-label={"Mi cuenta · " + corto}>
+      <i className={"punto " + sync.estado} aria-hidden="true" />
+      <span role="status" aria-live="polite">{corto}</span>
+    </a>
+  );
+}
+
 /* ───────── aplicación ───────── */
 function tabInicial() {
   const h = location.hash.replace(/^#/, "");
@@ -1102,6 +1175,8 @@ function tabInicial() {
 
 function App() {
   const e = useEstado();
+  const { org } = useCuenta();
+  const soloLectura = Boolean(org && org.rol === "lectura");
   const [tab, setTab] = useState(tabInicial);
   const [mes, setMes] = useState(() => O.hoyISO().slice(0, 7));
   const [version, setVersion] = useState(0); // sube al restaurar o borrar: reinicia los campos con estado propio
@@ -1167,13 +1242,15 @@ function App() {
               <a className="nav-item" href="instructivo.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.500h8l4 4v15H6zM14 2.500v4h4M9 12h6M9 16h6" /></svg><span>Instructivo para imprimir</span><svg className="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9" /></svg></a>
             </div>
           </div>
-          <div className="side-foot"><strong>Tus datos quedan en este dispositivo</strong>La referencia de costos usa la canasta del INDEC (<span className="edicion">{EDICION}</span>). Proyecto independiente, no oficial.</div>
+          <CuentaLateral />
+          <div className="side-foot"><strong>{org ? "Con cuenta, tus datos también quedan en la nube" : "Tus datos quedan en este dispositivo"}</strong>La referencia de costos usa la canasta del INDEC (<span className="edicion">{EDICION}</span>). Proyecto independiente, no oficial.</div>
         </aside>
 
         <div className="content">
           <header className="mbar">
             <div className="mbar-in">
               <Logo />
+              <CuentaMovil />
               {!INSTALADA && <a className="mlink" href="./">Inicio →</a>}
             </div>
           </header>
@@ -1181,12 +1258,15 @@ function App() {
           <BannerPiloto />
 
           <main id="principal" className="wrap">
-            {tab === "calcular" && <Calcular c={c} irA={irA} />}
-            {tab === "presupuesto" && <Presupuesto c={c} mes={mes} setMes={setMes} irA={irA} />}
-            {tab === "despensa" && <Despensa mes={mes} setMes={setMes} />}
-            {tab === "comidas" && <Comidas mes={mes} setMes={setMes} />}
-            {tab === "raciones" && <Raciones c={c} mes={mes} setMes={setMes} />}
-            {tab === "compartir" && <Compartir c={c} mes={mes} version={version} onCambioTotal={() => setVersion((v) => v + 1)} />}
+            {soloLectura && <div className="callout warn aviso-lectura" role="note">Tenés permiso de solo lectura en {org.nombre || "tu organización"}: podés mirar todo, pero no cambiar nada.</div>}
+            <fieldset className="panel-lectura" disabled={soloLectura}>
+              {tab === "calcular" && <Calcular c={c} irA={irA} />}
+              {tab === "presupuesto" && <Presupuesto c={c} mes={mes} setMes={setMes} irA={irA} />}
+              {tab === "despensa" && <Despensa mes={mes} setMes={setMes} />}
+              {tab === "comidas" && <Comidas mes={mes} setMes={setMes} />}
+              {tab === "raciones" && <Raciones c={c} mes={mes} setMes={setMes} />}
+              {tab === "compartir" && <Compartir c={c} mes={mes} version={version} onCambioTotal={() => setVersion((v) => v + 1)} />}
+            </fieldset>
           </main>
 
           <footer className="footer">

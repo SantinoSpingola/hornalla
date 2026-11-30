@@ -88,6 +88,55 @@ body.con-nav .btn-primary { background: var(--accent); border-color: var(--accen
 body.con-nav .btn-primary:hover { background: var(--fuego-hover, #e05b2d); border-color: var(--fuego-hover, #e05b2d); }
 body.con-nav .btn-quiet:hover { background: var(--surface-2); }
 
+/* ───────── Cuenta y sincronización ───────── */
+/* Bloque de cuenta de la barra lateral: solo escritorio (en el celular la barra es navegación). */
+body.con-nav .sidebar .side-cuenta { display: none; }
+@media (min-width: 960px) {
+  body.con-nav .sidebar .side-cuenta {
+    display: grid; gap: 6px; justify-items: start;
+    margin-top: auto; padding: var(--s4) var(--s3) 0;
+    border-top: 1px solid var(--ink-line);
+    font-size: .8125rem; line-height: 1.45; color: var(--ink-muted);
+  }
+  body.con-nav .sidebar .side-cuenta + .side-foot { margin-top: 0; border-top: 0; padding-top: var(--s3); }
+}
+.side-cuenta p { margin: 0; }
+.side-cuenta strong { color: var(--ink-text); font-weight: 600; font-size: .875rem; }
+body.con-nav .side-cuenta a { color: #f08a5f; font-weight: 600; text-underline-offset: 3px; }
+body.con-nav .side-cuenta a:hover { color: #fff; }
+.side-cuenta .btn {
+  min-height: 32px; padding: 0 14px; font-size: .8125rem;
+  background: var(--ink-2); border-color: var(--ink-line); color: var(--ink-text);
+}
+.side-cuenta .btn:hover { background: var(--ink-line); border-color: var(--ink-line); color: #fff; }
+
+/* Estado de sincronización: punto de color + texto (la barra lateral es oscura en los dos modos). */
+.sync-estado { display: flex; align-items: center; gap: 7px; }
+.sync-estado .punto { width: 8px; height: 8px; border-radius: 50%; flex: none; background: currentColor; }
+.sync-estado.al_dia { color: #8fd6ae; }
+.sync-estado.sincronizando { color: #f0a37f; }
+.sync-estado.sin_conexion { color: #e0ad4a; }
+.sync-estado.error { color: #f0867f; }
+.sync-error { font-size: .75rem; color: #f0867f; }
+.sync-estado.sincronizando .punto, .mbar-cuenta .punto.sincronizando { animation: pulso-sync 1.2s ease-in-out infinite; }
+@keyframes pulso-sync { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) {
+  .sync-estado.sincronizando .punto, .mbar-cuenta .punto.sincronizando { animation: none; }
+}
+
+/* Indicador mínimo de la barra móvil */
+.mbar a.mbar-cuenta { display: inline-flex; align-items: center; gap: 7px; }
+.mbar-cuenta .punto { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--ink-muted); }
+.mbar-cuenta .punto.al_dia { background: #8fd6ae; }
+.mbar-cuenta .punto.sincronizando { background: #f0a37f; }
+.mbar-cuenta .punto.sin_conexion { background: #e0ad4a; }
+.mbar-cuenta .punto.error { background: #f0867f; }
+
+/* Rol de solo lectura: aviso arriba y formularios deshabilitados (fieldset). */
+.aviso-lectura { margin-bottom: 20px; }
+fieldset.panel-lectura { border: 0; padding: 0; margin: 0; min-width: 0; }
+fieldset.panel-lectura:disabled :is(.input, .select, .chip, textarea) { opacity: .55; cursor: not-allowed; }
+
 /* Impresión: sin bordes redondos raros */
 @media print {
   body.con-nav .card, body.con-nav .table-wrap, body.con-nav .stat { border-radius: 0; }

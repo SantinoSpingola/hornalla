@@ -1,26 +1,43 @@
-body.con-nav { margin: 0; }
-.cuenta-pagina { max-width: 900px; margin: 0 auto; padding: 24px 16px 64px; color: var(--texto, #11151c); }
+/*
+ * Pantallas de cuenta (entrar.html y cuenta.html). Mismo lenguaje que la herramienta:
+ * body.con-nav + estilo.css + herramienta.css (.card, .btn, .btn-primary, .input, .select, .field, .check).
+ * Acá solo va la estructura propia de estas páginas; los colores y el modo oscuro salen de las variables.
+ */
+.cuenta-pagina { max-width: 900px; margin: 0 auto; padding: 24px 16px 64px; }
 .cuenta-acceso { max-width: 560px; }
-.cuenta-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-.cuenta-marca { font-size: 1.4rem; font-weight: 700; color: inherit; text-decoration: none; }
-.cuenta-tarjeta { background: var(--superficie, #fff); border: 1px solid var(--borde, #e1e4ea); border-radius: 18px; padding: 20px; margin: 20px 0; }
-.cuenta-tarjeta h2, .cuenta-tarjeta h3 { margin-top: 0; }
+.cuenta-pagina > h1 { font-weight: 600; font-size: clamp(1.625rem, 4vw, 2.125rem); line-height: 1.15; letter-spacing: -.022em; }
+.cuenta-pagina > h1 + p { margin-top: 8px; color: var(--muted); }
+.cuenta-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+.cuenta-pagina .logo { color: var(--text); }
+
+.cuenta-tarjeta { margin: 20px 0; }
+.cuenta-tarjeta h1 { font-size: 1.375rem; font-weight: 600; letter-spacing: -.01em; }
+.cuenta-tarjeta h2 { margin-top: 0; }
+.cuenta-tarjeta h3 { margin: 20px 0 8px; font-size: .9375rem; font-weight: 600; }
+.cuenta-tarjeta form > h3:first-child, .cuenta-recuadro > h3:first-child { margin-top: 0; }
+.cuenta-tarjeta > p { margin-top: 8px; color: var(--muted); font-size: .9375rem; }
 .cuenta-tarjeta form, .cuenta-formulario { display: grid; gap: 12px; align-content: start; margin: 16px 0; }
-.cuenta-tarjeta label { display: grid; gap: 6px; font-weight: 600; }
-.cuenta-tarjeta input:not([type=checkbox]), .cuenta-tarjeta select { width: 100%; min-height: 44px; padding: 9px 12px; border: 1px solid #89919e; border-radius: 8px; background: transparent; color: inherit; font: inherit; }
-.cuenta-tarjeta button { min-height: 44px; padding: 9px 14px; border: 1px solid #89919e; border-radius: 9px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
-.cuenta-tarjeta button:disabled { opacity: .5; cursor: not-allowed; }
-.cuenta-tarjeta button.cuenta-primario { background: #ec6a3d; color: #1a0d06; border-color: #ec6a3d; font-weight: 700; }
-.cuenta-tarjeta button.cuenta-enlace { border: 0; padding: 0; text-decoration: underline; }
-.cuenta-pagina :focus-visible { outline: 3px solid #ec6a3d; outline-offset: 3px; }
+.cuenta-tarjeta label.field { font-size: .8125rem; font-weight: 600; color: var(--muted); letter-spacing: .01em; }
+.cuenta-tarjeta label.field .input, .cuenta-tarjeta label.field .select { font-weight: 400; }
+.cuenta-tarjeta .check { margin-bottom: 16px; }
+
 .cuenta-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-.cuenta-lista { list-style: none; padding: 0; }
-.cuenta-lista li { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; border-top: 1px solid #a4aab3; padding: 16px 0; }
+.cuenta-lista { list-style: none; padding: 0; margin: 8px 0 0; }
+.cuenta-lista li { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; border-top: 1px solid var(--line); padding: 16px 0; }
+.cuenta-lista li span { color: var(--muted); font-size: .875rem; }
 .cuenta-columnas { display: grid; gap: 16px; }
-.cuenta-recuadro { border: 1px solid #a4aab3; border-radius: 12px; padding: 16px; margin: 16px 0; }
-.cuenta-recuadro label { margin-bottom: 12px; }
-.cuenta-tarjeta label.cuenta-casilla { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+.cuenta-recuadro { border: 1px solid var(--line); border-radius: var(--radio-in); background: var(--surface-2); padding: 16px; margin: 16px 0; }
+.cuenta-recuadro p { margin-top: 8px; color: var(--muted); font-size: .9375rem; }
+.cuenta-recuadro label.field { margin-bottom: 12px; }
+.cuenta-aviso { margin-top: 16px; }
+.cuenta-tarjeta > p.cuenta-aviso, .cuenta-pagina > p.cuenta-aviso { color: var(--text); }
 .cuenta-aviso:empty { display: none; }
-@media (min-width: 650px) { .cuenta-pagina { padding: 40px 24px 80px; } .cuenta-tarjeta { padding: 28px; } .cuenta-columnas { grid-template-columns: 1fr 1fr; } }
-@media (prefers-color-scheme: dark) { .cuenta-pagina { color: #eceff4; } .cuenta-tarjeta { background: #151a21; border-color: #444b56; } .cuenta-tarjeta select { background: #151a21; } }
-@media (prefers-reduced-motion: reduce) { .cuenta-pagina * { animation: none !important; transition: none !important; } }
+
+@media (min-width: 650px) {
+  .cuenta-pagina { padding: 40px 24px 80px; }
+  .cuenta-tarjeta { padding: 28px; }
+  .cuenta-columnas { grid-template-columns: 1fr 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cuenta-pagina * { animation: none !important; transition: none !important; }
+}
