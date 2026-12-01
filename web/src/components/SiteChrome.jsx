@@ -52,7 +52,7 @@ export function SiteFooter() {
           <ul>
             <li><a href="./#quienes">Quiénes somos</a></li>
             <li><a href="./#que-hacemos">Qué hacemos</a></li>
-            <li><a href="./#por-que">Por qué ayudamos</a></li>
+            <li><a href="./#ayudar">Cómo ayudar</a></li>
             <li><a href="./#preguntas">Preguntas frecuentes</a></li>
           </ul>
         </div>

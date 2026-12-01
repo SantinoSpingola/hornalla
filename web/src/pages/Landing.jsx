@@ -186,9 +186,9 @@ export default function Landing() {
                   los pedidos y las páginas que hoy se escriben a mano, para que ese tiempo vaya a la gente.
                 </p>
                 <div className="hero-cta">
-                  <a className="btn btn-acento btn-lg" href="herramienta.html">Usar la herramienta gratis</a>
+                  <a className="btn btn-acento btn-lg" href="herramienta.html">Usar la herramienta gratis <span className="flecha" aria-hidden="true">→</span></a>
                   <a className="btn btn-ghost btn-lg" href="mapa.html">Ver el mapa</a>
-                  <a className="btn-circulo" href="instructivo.html"><span aria-hidden="true">▶</span> Cómo funciona</a>
+                  <a className="btn-circulo" href="instructivo.html"><span className="play" aria-hidden="true">▶</span> Cómo funciona</a>
                 </div>
                 <p className="hero-line">Gratis, sin registro obligatorio, sin publicidad y sin datos personales. Trabaja con lo que ustedes anotan; la canasta del INDEC queda solo como referencia de costos.</p>
               </div>
@@ -315,7 +315,7 @@ export default function Landing() {
                   <h2 id="h-mapa">Encontrá dónde y cómo ayudar.</h2>
                   <p>Cada organización aparece solo si lo pide y lo autoriza, y elige qué datos mostrar: dirección y contacto son opcionales. El alias para donar dinero solo se muestra en organizaciones que una persona verificó.</p>
                   <div className="hero-cta">
-                    <a className="btn btn-acento btn-lg" href="mapa.html">Ver el mapa</a>
+                    <a className="btn btn-acento btn-lg" href="mapa.html">Ver el mapa <span className="flecha" aria-hidden="true">→</span></a>
                     <BotonesAlta />
                   </div>
                 </Reveal>
