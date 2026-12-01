@@ -34,7 +34,8 @@ const versionServiceWorker = {
 export default defineConfig({
   root: web,
   plugins: [react(), umdComoGlobal, versionServiceWorker],
-  server: { port: 4173, strictPort: true },
+  // La raíz es web/: se permite leer node_modules del proyecto para que las tipografías carguen en desarrollo.
+  server: { port: 4173, strictPort: true, fs: { allow: [import.meta.dirname] } },
   preview: { port: 4173, headers: CSP ? { "Content-Security-Policy": CSP } : {} },
   build: {
     outDir: "dist",

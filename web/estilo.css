@@ -378,7 +378,7 @@ details.help p { margin-top: var(--s2); color: var(--muted); }
 .sheet { max-width: 760px; margin: 0 auto; padding: var(--s6) var(--s4) var(--s8); }
 .sheet h1 { font-weight: 600; font-size: clamp(1.75rem, 5vw, 2.5rem); line-height: 1.1; letter-spacing: -.025em; }
 .steps { list-style: none; counter-reset: s; margin: var(--s6) 0 0; padding: 0; display: grid; gap: var(--s5); }
-.steps li { counter-increment: s; display: grid; grid-template-columns: 40px 1fr; gap: var(--s4); align-items: start; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: var(--s4); align-items: start; overflow-wrap: anywhere; }
 .steps li::before { content: counter(s); display: grid; place-items: center; width: 36px; height: 36px; background: var(--text); color: var(--bg); font-weight: 600; font-size: .9375rem; }
 .steps b { display: block; margin-bottom: 2px; }
 
