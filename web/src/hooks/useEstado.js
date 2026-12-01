@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { Store } from "../lib/globals.js";
-import { iniciarSync, cambioLocal } from "../lib/sincronizar.js";
+import { cambioLocal } from "../lib/sincronizar.js";
 import { organizacionActiva } from "../lib/organizacionActiva.js";
 
 /*
@@ -52,6 +52,3 @@ const suscribir = (f) => { oyentes.add(f); return () => oyentes.delete(f); };
 export function useEstado() {
   return useSyncExternalStore(suscribir, base.leer, base.leer);
 }
-
-// Una sola vez, cuando terminaron de cargar todos los módulos (el motor y este hook se importan entre sí).
-queueMicrotask(() => iniciarSync());
