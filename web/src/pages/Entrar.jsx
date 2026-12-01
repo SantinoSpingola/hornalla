@@ -11,8 +11,17 @@ export default function Entrar() {
   useEffect(() => {
     if (!supabase) return;
     // Al volver del mail de recuperación la URL trae ?nueva=1 (y el ?code= que canjea supabase-js).
-    const recuperando = new URLSearchParams(location.search).has("nueva");
+    const consulta = new URLSearchParams(location.search);
+    const hash = new URLSearchParams(String(location.hash || "").replace(/^#/, ""));
+    const recuperando = consulta.has("nueva");
     if (recuperando) setModo("nueva");
+    // Si el enlace del mail venció, Supabase vuelve con el error en la query o en el hash (PKCE).
+    const error = consulta.get("error") || hash.get("error");
+    if (error) {
+      const detalle = consulta.get("error_description") || hash.get("error_description");
+      setAviso(mensajeError({ message: detalle || "El enlace venció o no es válido. Pedí uno nuevo." }));
+      return;
+    }
     const { data: { subscription } } = supabase.auth.onAuthStateChange((evento, sesion) => {
       if (evento === "PASSWORD_RECOVERY") setModo("nueva");
       else if (evento === "SIGNED_IN" && sesion && !recuperando) location.assign("cuenta.html");
