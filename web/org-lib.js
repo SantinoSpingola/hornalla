@@ -142,7 +142,8 @@
     if (existente) {
       var base = aBase(existente.cantidad, existente.unidad) + aBase(cant, item.unidad);
       existente.cantidad = Math.round((base / (aBase(1, existente.unidad) || 1)) * 1000) / 1000;
-      if (item.vence && !existente.vence) existente.vence = item.vence;
+      // con lotes de distinta fecha se conserva la más próxima: es la que hay que usar primero
+      if (item.vence && (!existente.vence || item.vence < existente.vence)) existente.vence = item.vence;
     } else {
       inventario.push({ id: item.id, nombre: nombre.trim(), cantidad: cant, unidad: item.unidad, vence: item.vence || "" });
     }

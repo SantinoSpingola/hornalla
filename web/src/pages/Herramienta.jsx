@@ -366,11 +366,14 @@ function FormMovimiento({ mes, setMes }) {
   const [unidad, setUnidad] = useState("kg");
   const [valor, setValor] = useState("");
   const [detalle, setDetalle] = useState("");
+  const [vence, setVence] = useState("");
   const esDonacion = tipo === "donacion";
+  const entra = tipo !== "consumo";
 
   const guardar = () => {
     const q = Number(String(cant).replace(/\./g, "").replace(",", "."));
     if (!S.fechaOk(fecha)) return toast("Poné una fecha válida.");
+    if (entra && vence && !S.fechaOk(vence)) return toast("La fecha de vencimiento no es válida (o dejala vacía).");
     const nom = nombre.trim();
     if (!nom) return toast("¿Qué alimento es?");
     if (!isFinite(q) || q <= 0) return toast("Poné cuánto entró (o cuánto se usó).");
@@ -384,13 +387,13 @@ function FormMovimiento({ mes, setMes }) {
       if (tipo === "consumo") {
         s.inventario = O.consumirInventario(s.inventario, { nombre: nom, cantidad: q, unidad });
       } else {
-        s.inventario = O.ingresoInventario(s.inventario, { nombre: nom, cantidad: q, unidad, vence: "" });
+        s.inventario = O.ingresoInventario(s.inventario, { nombre: nom, cantidad: q, unidad, vence: vence || "" });
       }
       s.movimientos.push({ id: S.nuevoId(), fecha, tipo, itemNombre: nom, cantidad: q, unidad, valor: v, detalle: detalle.trim() });
       if (s.movimientos.length > S.MAX_ITEMS) s.movimientos.splice(0, s.movimientos.length - S.MAX_ITEMS);
     })) return;
     setMes(O.mesDe(fecha));
-    setNombre(""); setCant(""); setValor(""); setDetalle("");
+    setNombre(""); setCant(""); setValor(""); setDetalle(""); setVence("");
     toast(esDonacion ? "Donación registrada." : tipo === "compra" ? "Compra registrada." : "Consumo registrado.");
   };
 
@@ -417,6 +420,7 @@ function FormMovimiento({ mes, setMes }) {
           </select>
         </div>
         {esDonacion && <div className="field"><label htmlFor="desValor">Valor estimado <span className="muted">(opcional)</span></label><input id="desValor" className="input" type="text" inputMode="decimal" autoComplete="off" placeholder="Ej.: 15000" value={valor} onChange={(ev) => setValor(ev.target.value)} /><span className="hint">Si lo sabés. Sirve para estimar el valor de lo que donan; si no, dejalo vacío.</span></div>}
+        {entra && <div className="field"><label htmlFor="desVence">Vence <span className="muted">(opcional)</span></label><input id="desVence" className="input" type="date" value={vence} onChange={(ev) => setVence(ev.target.value)} /><span className="hint">Si lo sabés. Te avisamos en «Lo que hay hoy» cuando falte poco.</span></div>}
         {!esDonacion && <div className="field"><label htmlFor="desDetalle">Detalle <span className="muted">(opcional)</span></label><input id="desDetalle" className="input" type="text" maxLength={80} placeholder="Ej.: garrafa, mercado del barrio" value={detalle} onChange={(ev) => setDetalle(ev.target.value)} /></div>}
       </div>
       {esDonacion && <div className="field" style={{ marginTop: 8 }}><label htmlFor="desDetalleD">Detalle <span className="muted">(opcional)</span></label><input id="desDetalleD" className="input" type="text" maxLength={80} placeholder="Ej.: donación del negocio de la esquina" value={detalle} onChange={(ev) => setDetalle(ev.target.value)} /></div>}
@@ -446,6 +450,8 @@ function Despensa({ mes, setMes }) {
   const inv = e.inventario;
   const movs = e.movimientos.filter((m) => O.mesDe(m.fecha) === mes).sort((a, b) => (a.fecha < b.fecha ? 1 : -1));
   const nombres = [...new Set(inv.map((i) => i.nombre))];
+  const hoy = O.hoyISO();
+  const pronto = (() => { const d = new Date(); d.setDate(d.getDate() + 7); return O.hoyISO(d); })();
 
   const quitarMovimiento = (m) => {
     if (!persistir((s) => {
@@ -486,7 +492,7 @@ function Despensa({ mes, setMes }) {
                   {!inv.length && <tr><td colSpan={4}><p className="empty">Despensa vacía. Anotá arriba una donación o compra para empezar.</p></td></tr>}
                   {inv.map((i) => (
                     <tr key={i.id}>
-                      <td>{i.nombre}{i.vence && i.vence < O.hoyISO() && <small>Vencido</small>}</td>
+                      <td>{i.nombre}{i.vence && i.vence < hoy && <small>Vencido</small>}{i.vence && i.vence >= hoy && i.vence <= pronto && <small>Vence pronto</small>}</td>
                       <td className="r">{O.txtCant(i.cantidad, i.unidad)}</td>
                       <td>{i.vence ? <span className="small muted">{fechaCorta(i.vence)}</span> : <span className="muted">—</span>}</td>
                       <td><button type="button" className="btn btn-quiet icon-btn" aria-label={"Quitar " + i.nombre + " del inventario"} onClick={() => quitarItem(i)}>×</button></td>

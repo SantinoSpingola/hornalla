@@ -103,6 +103,29 @@ describe("Herramienta sin cuenta", () => {
     expect(screen.getByText("1,50 litros")).toBeTruthy();
   });
 
+  it("despensa: guarda el vencimiento, conserva el más próximo y avisa lo vencido y lo que vence pronto", async () => {
+    const u = userEvent.setup();
+    render(<Herramienta />);
+    const dia = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return Org().hoyISO(d); };
+    const vence = async (f: string) => fireEvent.change(document.getElementById("desVence") as HTMLInputElement, { target: { value: f } });
+
+    await vence(dia(30));
+    await movimiento(u, { nombre: "Leche", cant: "1", unidad: "litros" });
+    await vence(dia(3));
+    await movimiento(u, { nombre: "Leche", cant: "1", unidad: "litros" });
+    expect(store.leer().inventario[0].vence).toBe(dia(3));
+    expect(screen.getByText("Vence pronto")).toBeTruthy();
+    expect((document.getElementById("desVence") as HTMLInputElement).value).toBe("");
+
+    await vence(dia(-2));
+    await movimiento(u, { nombre: "Yogur", cant: "2", unidad: "unidad" });
+    expect(screen.getByText("Vencido")).toBeTruthy();
+
+    // un consumo no pide vencimiento
+    await u.selectOptions(document.getElementById("desTipo") as HTMLSelectElement, "consumo");
+    expect(document.getElementById("desVence")).toBeNull();
+  });
+
   it("comidas: la lista de compras descuenta el stock anotado en unidades", async () => {
     const u = userEvent.setup();
     store.guardar({
