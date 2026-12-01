@@ -308,7 +308,7 @@ body.sitio .panel-head mark > span { position: relative; z-index: 1; color: var(
 .panel-oscuro .panel-head h2 { color: #fff; }
 .panel-oscuro .panel-head p { color: var(--tinta-suave); }
 .panel-oscuro .panel-head { max-width: 1140px; margin-left: auto; margin-right: auto; padding: 0 clamp(20px, 4vw, 48px); }
-.panel-oscuro .panel-in { max-width: 1140px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 48px); }
+.panel-oscuro .panel-in, .banda-mapa .panel-in { max-width: 1140px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 48px); }
 
 body.sitio .eyebrow { font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ps-muted); margin-bottom: var(--s2); }
 
@@ -420,6 +420,7 @@ body.sitio .callout { border-radius: 16px; }
 .banda-mapa h2 { font-size: clamp(2rem, 4.6vw, 3.4rem); font-weight: 700; line-height: 1.04; letter-spacing: -.035em; max-width: 20ch; color: #fff; }
 .banda-mapa p { margin-top: var(--s4); color: var(--tinta-suave); font-size: 1.0625rem; max-width: 56ch; }
 .banda-mapa .hero-cta { margin-top: var(--s5); }
+.banda-mapa .split > * { min-width: 0; }
 .map-counter {
   display: grid; grid-template-columns: 1fr 1fr; gap: 1px;
   background: var(--tinta-linea);
