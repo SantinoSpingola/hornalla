@@ -114,7 +114,7 @@
 
   /* ───────── Inventario ───────── */
 
-  function claveItem(nombre) { return String(nombre).trim().toLowerCase().replace(/\s+/g, " "); }
+  function claveItem(nombre) { return String(nombre).normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/\s+/g, " "); }
 
   /** Unidad base (g o cc) para poder sumar g con kg y cc con litros. Devuelve null si no aplica (unidad, docena). */
   function aBase(cantidad, unidad) {
@@ -122,10 +122,15 @@
     if (unidad === "g" || unidad === "cc") return cantidad;
     return null;
   }
+  function medida(unidad) {
+    if (unidad === "g" || unidad === "kg") return "masa";
+    if (unidad === "cc" || unidad === "litros") return "volumen";
+    return null;
+  }
   function mismaMedida(u1, u2) {
     if (u1 === u2) return true;
-    var a = aBase(1, u1), b = aBase(1, u2);
-    return a !== null && b !== null;
+    var m = medida(u1);
+    return m !== null && m === medida(u2);
   }
 
   /** Registra un ingreso de inventario (compra o donación): suma al ítem existente o crea uno nuevo. Devuelve el inventario. */
@@ -201,6 +206,7 @@
         if (claveItem(i.nombre) !== claveItem(n.nombre) || !mismaMedida(i.unidad, n.unidad)) return;
         var base = aBase(i.cantidad, i.unidad);
         if (base !== null) hay += base / (aBase(1, n.unidad) || 1);
+        else if (i.unidad === n.unidad) hay += i.cantidad; // unidad/docena: se cuentan uno a uno
       });
       hay = Math.round(hay * 1000) / 1000;
       var necesario = Math.round(n.cantidad * 1000) / 1000;
@@ -230,6 +236,7 @@
   /* ───────── Exportación ───────── */
   function csvCelda(v) {
     var s = String(v === undefined || v === null ? "" : v);
+    if (/^[=+\-@]/.test(s)) s = "'" + s; // evita que la planilla ejecute fórmulas
     return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   }
   function etqRubro(id) { var r = RUBROS.filter(function (x) { return x.id === id; })[0]; return r ? r.etq : id; }

@@ -31,6 +31,18 @@ const ICONOS = {
 };
 const ETIQUETAS = { calcular: "Calcular", presupuesto: "Presupuesto", despensa: "Despensa", comidas: "Comidas", raciones: "Raciones", compartir: "Compartir" };
 
+/** Guarda un cambio y dice si useEstado realmente lo aplicó (con rol de lectura no guarda nada). */
+function persistir(fn) {
+  const antes = store.leer();
+  store.actualizar(fn);
+  return store.leer() !== antes;
+}
+function borrarTodo() {
+  const antes = store.leer();
+  store.borrar();
+  return store.leer() !== antes;
+}
+
 /* ───────── cálculo ───────── */
 function calcular(e) {
   const t = C.totales(e.grupo.sel);
@@ -172,7 +184,7 @@ function Calcular({ c, irA }) {
                   {C.hogaresEjemplo.map((h) => <option key={h.id} value={h.id}>{h.etq}</option>)}
                 </select>
               </div>
-              <button type="button" className="btn" onClick={() => { store.actualizar((e) => { e.grupo.sel = {}; }); setEjemplo(""); toast("Se borró el grupo."); }}>Borrar todo</button>
+              <button type="button" className="btn" onClick={() => { if (persistir((e) => { e.grupo.sel = {}; })) { setEjemplo(""); toast("Se borró el grupo."); } }}>Borrar todo</button>
             </div>
             <div style={{ marginTop: 16 }}>
               {GRUPOS.map((gr, i) => <GrupoEdad key={gr.id} gr={gr} abierto={i === 0} sel={c.e.grupo.sel} />)}
@@ -243,7 +255,7 @@ function Movimientos({ e, clave, mes, texto }) {
           <td>{fechaCorta(x.fecha)}</td>
           <td>{texto(x)}</td>
           <td className="r">{F.pesos(x.monto)}</td>
-          <td className="r"><button type="button" className="btn btn-quiet icon-btn" aria-label={"Quitar movimiento del " + fechaCorta(x.fecha)} onClick={() => { store.actualizar((s) => { s[clave] = s[clave].filter((y) => y.id !== x.id); }); toast("Movimiento quitado."); }}>×</button></td>
+          <td className="r"><button type="button" className="btn btn-quiet icon-btn" aria-label={"Quitar movimiento del " + fechaCorta(x.fecha)} onClick={() => { if (persistir((s) => { s[clave] = s[clave].filter((y) => y.id !== x.id); })) toast("Movimiento quitado."); }}>×</button></td>
         </tr>
       ))}
     </tbody>
@@ -269,7 +281,7 @@ function Presupuesto({ c, mes, setMes, irA }) {
     const monto = leerMonto(ing.monto);
     if (!S.fechaOk(ing.fecha)) return toast("Poné una fecha válida.");
     if (monto <= 0) return toast("Poné un monto mayor a cero.");
-    store.actualizar((s) => { s.ingresos.push({ id: S.nuevoId(), fecha: ing.fecha, monto, origen: ing.origen }); });
+    if (!persistir((s) => { s.ingresos.push({ id: S.nuevoId(), fecha: ing.fecha, monto, origen: ing.origen }); })) return;
     setIng({ ...ing, monto: "", origen: "" });
     setMes(O.mesDe(ing.fecha));
     toast("Ingreso agregado.");
@@ -278,7 +290,7 @@ function Presupuesto({ c, mes, setMes, irA }) {
     const monto = leerMonto(gas.monto);
     if (!S.fechaOk(gas.fecha)) return toast("Poné una fecha válida.");
     if (monto <= 0) return toast("Poné un monto mayor a cero.");
-    store.actualizar((s) => { s.gastos.push({ id: S.nuevoId(), fecha: gas.fecha, monto, rubro: gas.rubro, detalle: gas.detalle }); });
+    if (!persistir((s) => { s.gastos.push({ id: S.nuevoId(), fecha: gas.fecha, monto, rubro: gas.rubro, detalle: gas.detalle }); })) return;
     setGas({ ...gas, monto: "", detalle: "" });
     setMes(O.mesDe(gas.fecha));
     toast("Gasto agregado.");
@@ -368,7 +380,7 @@ function FormMovimiento({ mes, setMes }) {
       if (!isFinite(v) || v <= 0) return toast("El valor estimado tiene que ser un número (o dejalo vacío).");
       v = Math.round(v * 100) / 100;
     }
-    store.actualizar((s) => {
+    if (!persistir((s) => {
       if (tipo === "consumo") {
         s.inventario = O.consumirInventario(s.inventario, { nombre: nom, cantidad: q, unidad });
       } else {
@@ -376,7 +388,7 @@ function FormMovimiento({ mes, setMes }) {
       }
       s.movimientos.push({ id: S.nuevoId(), fecha, tipo, itemNombre: nom, cantidad: q, unidad, valor: v, detalle: detalle.trim() });
       if (s.movimientos.length > S.MAX_ITEMS) s.movimientos.splice(0, s.movimientos.length - S.MAX_ITEMS);
-    });
+    })) return;
     setMes(O.mesDe(fecha));
     setNombre(""); setCant(""); setValor(""); setDetalle("");
     toast(esDonacion ? "Donación registrada." : tipo === "compra" ? "Compra registrada." : "Consumo registrado.");
@@ -436,17 +448,17 @@ function Despensa({ mes, setMes }) {
   const nombres = [...new Set(inv.map((i) => i.nombre))];
 
   const quitarMovimiento = (m) => {
-    store.actualizar((s) => {
+    if (!persistir((s) => {
       // quitar un ingreso devuelve lo anotado al inventario anterior; quitar un consumo lo vuelve a sumar
       if (m.tipo === "consumo") s.inventario = O.ingresoInventario(s.inventario, { nombre: m.itemNombre, cantidad: m.cantidad, unidad: m.unidad });
       else s.inventario = O.consumirInventario(s.inventario, { nombre: m.itemNombre, cantidad: m.cantidad, unidad: m.unidad });
       s.movimientos = s.movimientos.filter((x) => x.id !== m.id);
-    });
+    })) return;
     toast("Movimiento quitado (el inventario quedó como estaba antes).");
   };
   const quitarItem = (i) => {
     if (!window.confirm("¿Quitar " + i.nombre + " del inventario? Si fue un error, volvé a anotarlo.")) return;
-    store.actualizar((s) => { s.inventario = s.inventario.filter((x) => x.id !== i.id); });
+    persistir((s) => { s.inventario = s.inventario.filter((x) => x.id !== i.id); });
   };
 
   return (
@@ -528,14 +540,14 @@ function FormReceta({ inicial, onListo }) {
       ings.push({ nombre: n, cantidad: Math.round(c * 1000) / 1000, unidad: f.unidad });
     }
     if (!ings.length) return toast("Agregá al menos un ingrediente.");
-    store.actualizar((s) => {
+    if (!persistir((s) => {
       if (inicial) {
         const r = s.recetas.find((x) => x.id === inicial.id);
         if (r) { r.nombre = nom; r.personas = Math.min(5000, Math.max(1, Math.round(rinde))); r.ingredientes = ings; }
       } else {
         s.recetas.push({ id: S.nuevoId(), nombre: nom, personas: Math.min(5000, Math.max(1, Math.round(rinde))), ingredientes: ings });
       }
-    });
+    })) return;
     onListo();
     toast(inicial ? "Receta actualizada." : "Receta guardada.");
   };
@@ -593,7 +605,7 @@ function Comidas({ mes, setMes }) {
     const personas = Number(cocPersonas);
     if (!S.fechaOk(cocFecha)) return toast("Poné una fecha válida.");
     if (!isFinite(personas) || personas < 1) return toast("¿Para cuántas personas cocinás?");
-    store.actualizar((s) => {
+    if (!persistir((s) => {
       s.comidas.push({ id: S.nuevoId(), fecha: cocFecha, recetaId: r.id, personas: Math.min(5000, Math.max(1, Math.round(personas))) });
       const f = Math.min(5000, Math.max(1, Math.round(personas))) / r.personas;
       r.ingredientes.forEach((i) => {
@@ -602,14 +614,14 @@ function Comidas({ mes, setMes }) {
         s.movimientos.push({ id: S.nuevoId(), fecha: cocFecha, tipo: "consumo", itemNombre: i.nombre, cantidad, unidad: i.unidad, valor: null, detalle: r.nombre });
       });
       if (s.movimientos.length > S.MAX_ITEMS) s.movimientos.splice(0, s.movimientos.length - S.MAX_ITEMS);
-    });
+    })) return;
     setMes(O.mesDe(cocFecha));
     setCocPersonas("");
     toast("Cocinaste " + r.nombre + " para " + personas + ". El inventario se actualizó.");
   };
 
   const quitarComida = (c) => {
-    store.actualizar((s) => {
+    if (!persistir((s) => {
       const comida = s.comidas.find((x) => x.id === c.id);
       if (!comida) return;
       const r = s.recetas.find((x) => x.id === comida.recetaId);
@@ -618,10 +630,10 @@ function Comidas({ mes, setMes }) {
         r.ingredientes.forEach((i) => {
           s.inventario = O.ingresoInventario(s.inventario, { nombre: i.nombre, cantidad: Math.round(i.cantidad * f * 1000) / 1000, unidad: i.unidad });
         });
+        s.movimientos = s.movimientos.filter((x) => !(x.fecha === comida.fecha && x.tipo === "consumo" && x.detalle === r.nombre));
       }
       s.comidas = s.comidas.filter((x) => x.id !== c.id);
-      s.movimientos = s.movimientos.filter((x) => !(mesDe(x.fecha) === O.mesDe(c.fecha) && x.tipo === "consumo" && x.detalle === (r ? r.nombre : "")));
-    });
+    })) return;
     toast("Comida quitada (los ingredientes volvieron al inventario).");
   };
 
@@ -766,13 +778,13 @@ function Raciones({ c, mes, setMes }) {
     const n = Number(digitos(cant, 5)) || 0;
     if (!S.fechaOk(fecha)) return toast("Poné una fecha válida.");
     if (n <= 0) return toast("Poné cuántas raciones se sirvieron.");
-    store.actualizar((s) => { s.raciones[fecha] = n; });
+    if (!persistir((s) => { s.raciones[fecha] = n; })) return;
     setMes(O.mesDe(fecha));
     toast("Guardado.");
   };
   const quitar = () => {
     if (!store.leer().raciones[fecha]) return toast("Ese día no tiene raciones cargadas.");
-    store.actualizar((s) => { delete s.raciones[fecha]; });
+    if (!persistir((s) => { delete s.raciones[fecha]; })) return;
     setCant(""); toast("Día quitado.");
   };
 
@@ -985,7 +997,7 @@ function Compartir({ c, mes, version, onCambioTotal }) {
     rd.onload = () => {
       if (org && !window.confirm("Este dispositivo está vinculado a " + (org.nombre || "tu organización") + ". Importar una copia reemplaza los datos de la organización y se sube a la nube para todo el equipo. ¿Querés seguir?")) return;
       const res = store.importarJSON(String(rd.result));
-      if (!res.ok) { toast(res.error); return; }
+      if (!res || res.ok !== true) { if (res && res.error) toast(res.error); return; }
       onCambioTotal(); toast("Copia restaurada.");
     };
     rd.onerror = () => toast("No se pudo leer el archivo.");
@@ -1065,7 +1077,7 @@ function Compartir({ c, mes, version, onCambioTotal }) {
                       toast("Se quitaron los datos de este dispositivo. La nube no se tocó.");
                     }
                   } else if (window.confirm("¿Borrar TODOS tus datos de este navegador? No se puede deshacer. Si querés conservarlos, descargá antes una copia.")) {
-                    store.borrar(); onCambioTotal(); toast("Se borraron todos los datos.");
+                    if (borrarTodo()) { onCambioTotal(); toast("Se borraron todos los datos."); }
                   }
                 }}
               >{org ? "Quitar los datos de este dispositivo" : "Borrar todos mis datos"}</button>

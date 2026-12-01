@@ -217,7 +217,7 @@
     function importarJSON(texto) {
       var obj;
       try { obj = JSON.parse(texto); } catch (e) { return { ok: false, error: "El archivo no es un JSON válido." }; }
-      if (!obj || obj.app !== "hornalla" || !obj.datos) return { ok: false, error: "Este archivo no es una copia de seguridad de Hornalla." };
+      if (!obj || obj.app !== "hornalla" || !obj.datos || typeof obj.datos !== "object" || Array.isArray(obj.datos)) return { ok: false, error: "Este archivo no es una copia de seguridad de Hornalla." };
       guardar(obj.datos);
       return { ok: true, estado: leer() };
     }
