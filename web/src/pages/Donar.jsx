@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Canasta as C, DATA as D, Formato as F, Donante as DN, Tarjetas as T, PRECIOS as P } from "../lib/globals.js";
+import { Canasta as C, DATA as D, Formato as F, Org as O, Donante as DN, Tarjetas as T, PRECIOS as P } from "../lib/globals.js";
 import { ALIAS_BLOQUEADOS } from "../lib/contacto.js";
 import { digitos, esWeb, miles } from "../lib/util.js";
 import { ToastProvider, useCopiar, useToast } from "../components/Toast.jsx";
@@ -124,7 +124,7 @@ function Tarjeta({ montoSugerido }) {
     if (m <= 0) { toast("Poné el monto que aportaste."); return; }
     const imp = DN.impacto(m, ctx, CBA, P);
     T.cargarFuentes().then(() => {
-      const cv = T.donante({ nombre: nombre.trim().slice(0, 30), monto: m, org: ctx.org, imp, periodo: D.ultimoPeriodo, fecha: new Date().toISOString().slice(0, 10), url: esWeb() ? location.href : "" });
+      const cv = T.donante({ nombre: nombre.trim().slice(0, 30), monto: m, org: ctx.org, imp, periodo: D.ultimoPeriodo, fecha: O.hoyISO(), url: esWeb() ? location.href : "" });
       setHecha({ cv, m, imp });
     });
   };

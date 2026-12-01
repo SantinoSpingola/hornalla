@@ -7,7 +7,7 @@ El MCP del INDEC vive aparte (carpeta `MCP INDEC`, repo `SantinoSpingola/indec-m
 ## Comandos
 
 - `npm run dev`: servidor de Vite en http://localhost:4173 (también `.claude/launch.json`, config `hornalla`). `npm run build` compila a `web/dist`; `npm run preview` sirve esa compilación.
-- `npm test`: 133 tests de la lógica (`web/*-lib.js`, incluye `sync-lib.js`).
+- `npm test`: 215 tests (lógica de `web/*-lib.js`, motor de sincronización con un Supabase falso y pantallas con jsdom).
 - `npm run datos:canasta` / `datos:precios`: regeneran `web/canasta-data.js` y `web/precios-data.js` desde la API (requiere `INDEC_API_TOKEN` como variable de entorno de usuario). **Fallan a propósito** si la cuenta no reproduce los hogares del INDEC. Si solo cambia la fecha `generado`, no hace falta publicar.
 - `npm run datos:estado` (y `-- --estricto`): dice si falta el período esperado o si los datos llevan demasiados días sin regenerarse. `npm run datos:cambiaron -- --prev <carpeta>` compara ignorando la fecha y deja `cambiado=true` en `$GITHUB_OUTPUT`.
 - La actualización mensual está automatizada en `.github/workflows/datos.yml` (días 13-15 y 20-22) y el chequeo semanal en `datos-estado.yml`. Solo hacen commit si el contenido cambió; avisan por issue si fallan.

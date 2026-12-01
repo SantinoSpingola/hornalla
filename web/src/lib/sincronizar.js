@@ -34,15 +34,15 @@ function leerSync() {
   return { orgId: null, ultimaBajada: null, pendientes: {} };
 }
 
-/* De qué organización son los datos locales de ESTE dispositivo. Se guarda aparte de la cola (que se
- * reinicia al cambiar de organización): sirve para evitar que, al vincular otra organización, los datos
- * de una anterior se suban por error a la nueva. */
+/* De quién son los datos locales de ESTE dispositivo: { orgId, usuarioId }. Se guarda aparte de la cola (que se
+ * reinicia al cambiar de organización) para no subir a una organización los datos de otra, o de otra cuenta, sin
+ * que la persona lo confirme. Solo este módulo escribe la clave. */
 function leerDueno() {
-  try { return window.localStorage.getItem(CLAVE_DUENO) || null; } catch { return null; }
+  try { const v = JSON.parse(window.localStorage.getItem(CLAVE_DUENO) || "null"); return v && v.orgId ? v : null; } catch { return null; }
 }
-function guardarDueno(orgId) {
+function guardarDueno(v) {
   try {
-    if (orgId) window.localStorage.setItem(CLAVE_DUENO, orgId);
+    if (v) window.localStorage.setItem(CLAVE_DUENO, JSON.stringify(v));
     else window.localStorage.removeItem(CLAVE_DUENO);
   } catch { /* modo privado */ }
 }
@@ -296,9 +296,11 @@ export function iniciarSync() {
  * modo "subir": lo local reemplaza a la nube vacía; "bajar": lo de la nube reemplaza lo local
  * (antes descarga una copia JSON de lo local, si había datos); "combinar": unión por id.
  */
-export async function vincular(orgId, modo) {
+export async function vincular(orgId, modo, { confirmado = false } = {}) {
   if (!supabase || !sesion) return { ok: false, error: "Necesitás iniciar sesión para vincular." };
   if (!orgId) return { ok: false, error: "Falta la organización." };
+  const colaAnterior = sync;
+  const estadoAnterior = store.leer();
   try {
     const { data: miembro, error: errMiembro } = await supabase.from("miembros").select("rol").eq("org_id", orgId).eq("usuario_id", sesion.user.id).maybeSingle();
     if (errMiembro) throw errMiembro;
@@ -306,12 +308,11 @@ export async function vincular(orgId, modo) {
     const org = { orgId, rol: miembro.rol };
     if (modo !== "bajar" && org.rol === "lectura") return { ok: false, error: "Con rol de lectura no podés subir datos: usá «Usar los de la nube»." };
 
-    // Anti-fuga entre organizaciones: si lo local pertenece a otra organización y se pide subir o
-    // combinar, no se sube ese contenido a esta organización. (La pantalla de cuenta consulta
-    // duenoDeLosDatosLocales() para ofrecer «Usar los de la nube» en lugar de subir.)
+    // Anti-fuga: lo local de otra organización o de otra cuenta solo se sube si la persona lo confirmó tras el aviso.
     const dueno = leerDueno();
-    if ((modo === "subir" || modo === "combinar") && dueno && dueno !== orgId && Sync.resumen(store.leer()).total > 0) {
-      return { ok: false, error: "Los datos de este dispositivo son de otra organización. Usá «Usar los de la nube» o guardá una copia antes." };
+    const ajeno = Boolean(dueno && (dueno.orgId !== orgId || (dueno.usuarioId && dueno.usuarioId !== sesion.user.id)));
+    if (modo !== "bajar" && ajeno && !confirmado && Sync.resumen(store.leer()).total > 0) {
+      return { ok: false, error: "Los datos de este dispositivo son de otra organización o de otra cuenta. Usá «Usar los de la nube» o confirmá que querés copiarlos." };
     }
 
     if (modo === "bajar") {
@@ -339,7 +340,7 @@ export async function vincular(orgId, modo) {
       await subir(org);
       await bajar(org);
     }
-    guardarDueno(orgId);
+    guardarDueno({ orgId, usuarioId: sesion.user.id });
     // No se llama a rearrancar() acá: la pantalla de cuenta llama a fijarOrganizacionActiva() justo
     // después, y ese es el momento correcto para rearmar el motor. Llamarlo ahora, con la organización
     // anterior todavía activa, reiniciaba la cola recién vinculada (y podía mezclar datos de dos orgs).
@@ -347,12 +348,16 @@ export async function vincular(orgId, modo) {
     emitir();
     return { ok: true, error: null };
   } catch (err) {
+    // Si falla a mitad de camino, la cola y los datos vuelven a ser los de la organización anterior:
+    // si no, sus cambios dejarían de encolarse y lo combinado quedaría mezclado en el dispositivo.
+    reemplazarSync(colaAnterior);
+    if (store.leer() !== estadoAnterior) store.aplicarRemoto(estadoAnterior);
+    rearrancar();
     return { ok: false, error: mensajeError(err) || "No se pudo vincular." };
   }
 }
 
-/** De qué organización son los datos locales de este dispositivo (o null). La pantalla de cuenta la usa
- *  para no ofrecer «subir» cuando cambiaría de organización. */
+/** De quién son los datos locales de este dispositivo ({ orgId, usuarioId } o null), para avisar antes de subirlos. */
 export function duenoDeLosDatosLocales() { return leerDueno(); }
 
 /** Corta el vínculo con la nube. Con borrarLocal, además borra los datos de este dispositivo. */

@@ -176,7 +176,7 @@ function Pagina() {
 
   /* Enlace directo mapa.html#id */
   useEffect(() => {
-    const id = decodeURIComponent((location.hash || "").replace(/^#/, ""));
+    const id = (location.hash || "").replace(/^#/, ""); // los ids son a-z, 0-9 y guion: no hace falta decodificar
     if (id && /^[a-z0-9-]+$/.test(id) && base.some((o) => o.id === id)) seleccionar(id, true);
   }, [base]); // eslint-disable-line react-hooks/exhaustive-deps
 

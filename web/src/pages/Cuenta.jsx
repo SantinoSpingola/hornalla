@@ -2,20 +2,10 @@ import { useCallback, useEffect, useState } from "react";
 import { useSesion } from "../hooks/useSesion.js";
 import { supabase, mensajeError } from "../lib/supabase.js";
 import { organizacionActiva, fijarOrganizacionActiva } from "../lib/organizacionActiva.js";
-import { vincular, desvincular, resumenLocal, resumenRemoto } from "../lib/sincronizar.js";
+import { vincular, desvincular, resumenLocal, resumenRemoto, duenoDeLosDatosLocales } from "../lib/sincronizar.js";
 import Logo from "../components/Logo.jsx";
 
 const roles = { admin: "Administración", editor: "Edición", lectura: "Lectura" };
-const CLAVE_DUENO = "hornalla:dueno-local";
-function leerDueno() {
-  try { const v = JSON.parse(window.localStorage.getItem(CLAVE_DUENO) || "null"); return v && (v.usuarioId || v.orgId) ? v : null; } catch { return null; }
-}
-function guardarDueno(v) {
-  try {
-    if (v) window.localStorage.setItem(CLAVE_DUENO, JSON.stringify(v));
-    else window.localStorage.removeItem(CLAVE_DUENO);
-  } catch { /* modo privado: queda en memoria */ }
-}
 function cantidad(resumen) {
   if (typeof resumen === "number") return resumen;
   if (!resumen || typeof resumen !== "object") return 0;
@@ -70,14 +60,13 @@ export default function Cuenta() {
   async function desvincularSiActiva(id, borrar = false) {
     if (!id || organizacionActiva()?.orgId === id) {
       await desvincular({ borrarLocal: borrar });
-      if (borrar) guardarDueno(null);
       fijarOrganizacionActiva(null);
     }
   }
   async function usar(o) {
     const [local, remoto] = await Promise.all([resumenLocal(), resumenRemoto(o.org_id)]);
     const l = cantidad(local), r = cantidad(remoto);
-    const dueno = leerDueno();
+    const dueno = duenoDeLosDatosLocales();
     const activa = organizacionActiva();
     const deOtraOrg = Boolean(l && ((dueno?.orgId && dueno.orgId !== o.org_id) || (activa?.orgId && activa.orgId !== o.org_id)));
     const deOtraCuenta = Boolean(l && ((dueno?.usuarioId && dueno.usuarioId !== usuario.id) || (activa?.usuarioId && activa.usuarioId !== usuario.id)));
@@ -90,10 +79,9 @@ export default function Cuenta() {
     if (l && (r || deOtraOrg || deOtraCuenta)) setEleccion({ org: o, local: l, remoto: r, deOtraOrg, deOtraCuenta });
     else await aplicar(o, r ? "bajar" : "subir");
   }
-  async function aplicar(o, modo) {
-    const r = await vincular(o.org_id, modo);
+  async function aplicar(o, modo, confirmado = false) {
+    const r = confirmado ? await vincular(o.org_id, modo, { confirmado: true }) : await vincular(o.org_id, modo);
     if (!r || !r.ok) throw new Error((r && r.error) || "No se pudo vincular este dispositivo.");
-    guardarDueno({ usuarioId: usuario.id, orgId: o.org_id });
     fijarOrganizacionActiva({ orgId: o.org_id, usuarioId: usuario.id, nombre: o.organizaciones?.nombre, rol: o.rol });
     location.assign("herramienta.html");
   }
@@ -104,7 +92,7 @@ export default function Cuenta() {
     <p role="status" aria-live="polite" className="callout cuenta-aviso">{aviso}</p>
     <section className="cuenta-tarjeta card"><h2>Tus organizaciones</h2>
       {orgs.length === 0 ? <p>Todavía no pertenecés a ninguna organización.</p> : <ul className="cuenta-lista">{orgs.map(o => <li key={o.org_id}><div><strong>{o.organizaciones?.nombre}</strong><br /><span>{roles[o.rol]}{organizacionActiva()?.orgId === o.org_id ? " · En este dispositivo" : ""}</span></div><div className="cuenta-acciones"><button className="btn btn-sm" disabled={ocupado} onClick={() => ejecutar(() => usar(o))}>Usar en este dispositivo</button><button className="btn btn-sm" onClick={() => { setSeleccion(o.org_id); setConfirmacion(""); }}>Administrar</button></div></li>)}</ul>}
-      {eleccion && <div className="cuenta-recuadro"><h3>¿Qué datos querés usar?</h3><p>Hay {eleccion.local} registros en este dispositivo y {eleccion.remoto} en la nube. Si elegís los de la nube, primero se descarga una copia de los datos de este dispositivo.</p>{deOtra && <p className="cuenta-alerta">{eleccion.deOtraCuenta ? "Los datos de este dispositivo parecen ser de otra cuenta." : "Los datos de este dispositivo parecen ser de otra organización."}{eleccion.deOtraCuenta && eleccion.deOtraOrg ? " También son de otra organización." : ""} Si elegís subirlos, se van a copiar a {eleccion.org.organizaciones?.nombre}. Revisá que sean los que querés antes de seguir.</p>}{eleccion.soloBajar && <p className="cuenta-alerta">Con rol de lectura solo podés usar los datos de la nube. Antes se descarga una copia de los de este dispositivo.</p>}<div className="cuenta-acciones">{!eleccion.soloBajar && <button className="btn btn-sm" disabled={ocupado} onClick={() => ejecutar(() => aplicar(eleccion.org, "combinar"))}>Combinar</button>}<button className="btn btn-sm" disabled={ocupado} onClick={() => ejecutar(() => aplicar(eleccion.org, "bajar"))}>Usar los de la nube</button>{!eleccion.soloBajar && <button className="btn btn-sm" disabled={ocupado} onClick={() => ejecutar(() => aplicar(eleccion.org, "subir"))}>Subir los de este dispositivo</button>}<button className="btn btn-quiet btn-sm" onClick={() => setEleccion(null)}>Cancelar</button></div></div>}
+      {eleccion && <div className="cuenta-recuadro"><h3>¿Qué datos querés usar?</h3><p>Hay {eleccion.local} registros en este dispositivo y {eleccion.remoto} en la nube. Si elegís los de la nube, primero se descarga una copia de los datos de este dispositivo.</p>{deOtra && <p className="cuenta-alerta">{eleccion.deOtraCuenta ? "Los datos de este dispositivo parecen ser de otra cuenta." : "Los datos de este dispositivo parecen ser de otra organización."}{eleccion.deOtraCuenta && eleccion.deOtraOrg ? " También son de otra organización." : ""} Si elegís subirlos, se van a copiar a {eleccion.org.organizaciones?.nombre}. Revisá que sean los que querés antes de seguir.</p>}{eleccion.soloBajar && <p className="cuenta-alerta">Con rol de lectura solo podés usar los datos de la nube. Antes se descarga una copia de los de este dispositivo.</p>}<div className="cuenta-acciones">{!eleccion.soloBajar && <button className="btn btn-sm" disabled={ocupado} onClick={() => ejecutar(() => aplicar(eleccion.org, "combinar", deOtra))}>Combinar</button>}<button className="btn btn-sm" disabled={ocupado} onClick={() => ejecutar(() => aplicar(eleccion.org, "bajar"))}>Usar los de la nube</button>{!eleccion.soloBajar && <button className="btn btn-sm" disabled={ocupado} onClick={() => ejecutar(() => aplicar(eleccion.org, "subir", deOtra))}>Subir los de este dispositivo</button>}<button className="btn btn-quiet btn-sm" onClick={() => setEleccion(null)}>Cancelar</button></div></div>}
       <div className="cuenta-columnas"><form onSubmit={e => { e.preventDefault(); ejecutar(async () => { await rpc("crear_organizacion", { p_nombre: nombre.trim() }); setNombre(""); await cargar(); }, "Organización creada."); }}><h3>Crear organización</h3><label className="field">Nombre<input className="input" required maxLength={60} value={nombre} onChange={e => setNombre(e.target.value)} /></label><button className="btn btn-primary" disabled={ocupado}>Crear</button></form>
       <form onSubmit={e => { e.preventDefault(); ejecutar(async () => { await rpc("unirse_con_codigo", { p_codigo: codigo }); setCodigo(""); await cargar(); }, "Te uniste a la organización."); }}><h3>Unirme con un código</h3><label className="field">Código de invitación<input className="input" required value={codigo} onChange={e => setCodigo(e.target.value)} /></label><button className="btn" disabled={ocupado}>Unirme</button></form></div>
     </section>

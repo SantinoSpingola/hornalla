@@ -422,7 +422,7 @@ describe("hipótesis (b): fuga de datos entre organizaciones", () => {
     const r = await ctx.sincronizar.vincular(ORG_B, "subir");
     expect(r.ok).toBe(false);
     expect(backend.tablas.ingresos.some((x: any) => x.org_id === ORG_B && x.id === "ia")).toBe(false);
-    expect(ctx.sincronizar.duenoDeLosDatosLocales()).toBe(ORG_A);
+    expect(ctx.sincronizar.duenoDeLosDatosLocales()).toEqual({ orgId: ORG_A, usuarioId: U1 });
   });
 
   it("con «Usar los de la nube» sí se cambia de organización (y los datos de A no van a B)", async () => {
@@ -446,7 +446,35 @@ describe("hipótesis (b): fuga de datos entre organizaciones", () => {
     ctx.orgActiva.fijarOrganizacionActiva({ orgId: ORG_B, usuarioId: U1, nombre: "Olla B", rol: "admin" });
     await vi.advanceTimersByTimeAsync(1600);
     expect(ctx.store.leer().ingresos.map((x: any) => x.id)).toEqual(["ib"]);
-    expect(ctx.sincronizar.duenoDeLosDatosLocales()).toBe(ORG_B);
+    expect(ctx.sincronizar.duenoDeLosDatosLocales()).toEqual({ orgId: ORG_B, usuarioId: U1 });
+  });
+});
+
+describe("integración pantalla ↔ motor: dueño de los datos", () => {
+  async function conA() {
+    const backend = crearBackend();
+    backend.crearOrganizacion(ORG_A, "Olla A", U1);
+    backend.crearOrganizacion(ORG_B, "Olla B", U1);
+    const cliente = backend.cliente(U1);
+    cliente.auth.session = { user: { id: U1 } };
+    const ctx = await instanciarMotor(crearAlmacenamiento(), cliente);
+    ctx.store.actualizar((e: any) => { e.ingresos.push({ id: "ia", fecha: "2026-11-02", monto: 5, origen: "A" }); });
+    await ctx.sincronizar.vincular(ORG_A, "subir");
+    ctx.orgActiva.fijarOrganizacionActiva({ orgId: ORG_A, usuarioId: U1, nombre: "Olla A", rol: "admin" });
+    await vi.advanceTimersByTimeAsync(1600);
+    return { backend, ctx };
+  }
+
+  it("volver a combinar con la misma organización funciona", async () => {
+    const { ctx } = await conA();
+    expect((await ctx.sincronizar.vincular(ORG_A, "combinar")).ok).toBe(true);
+  });
+
+  it("con la confirmación explícita sí se pueden copiar los datos a otra organización", async () => {
+    const { backend, ctx } = await conA();
+    const r = await ctx.sincronizar.vincular(ORG_B, "subir", { confirmado: true });
+    expect(r.ok).toBe(true);
+    expect(backend.tablas.ingresos.some((x: any) => x.org_id === ORG_B && x.id === "ia")).toBe(true);
   });
 });
 

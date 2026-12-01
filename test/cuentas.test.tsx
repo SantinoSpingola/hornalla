@@ -17,6 +17,7 @@ vi.mock("../web/src/lib/sincronizar.js", () => ({
   desvincular: (...a: any[]) => h.sync.desvincular(...a),
   resumenLocal: (...a: any[]) => h.sync.resumenLocal(...a),
   resumenRemoto: (...a: any[]) => h.sync.resumenRemoto(...a),
+  duenoDeLosDatosLocales: () => h.sync.dueno,
 }));
 
 type Usuario = { id: string; email: string };
@@ -226,6 +227,7 @@ function crearFake() {
 h.fake = crearFake();
 
 h.sync = {
+  dueno: null as null | { orgId: string; usuarioId: string },
   vincular: vi.fn(async () => ({ ok: true, error: null })),
   desvincular: vi.fn(async () => undefined),
   resumenLocal: vi.fn(() => ({ total: 0 })),
@@ -265,6 +267,7 @@ async function abrirCuenta() {
 
 beforeEach(() => {
   fake.reset();
+  sync.dueno = null;
   sync.vincular.mockReset().mockResolvedValue({ ok: true, error: null });
   sync.desvincular.mockReset().mockResolvedValue(undefined);
   sync.resumenLocal.mockReset().mockReturnValue({ total: 0 });
@@ -544,7 +547,7 @@ describe("Cuenta: usar en este dispositivo", () => {
     // Primer uso: vincula y deja anotado a quién pertenecen los datos del dispositivo.
     await user.click(screen.getByRole("button", { name: "Usar en este dispositivo" }));
     await waitFor(() => expect(sync.vincular).toHaveBeenCalledWith("org-1", "subir"));
-    await waitFor(() => expect(window.localStorage.getItem("hornalla:dueno-local")).toBeTruthy());
+    sync.dueno = { orgId: "org-1", usuarioId: USER.id }; // lo anota el motor real al vincular
     cleanup();
     // Se cierra sesión sin borrar los datos y entra otra cuenta.
     modOrgActiva.fijarOrganizacionActiva(null);
