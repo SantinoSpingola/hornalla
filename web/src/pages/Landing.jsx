@@ -4,6 +4,7 @@ import { HREF_ALTA, MENSAJE_ALTA, ATRIBUTOS_NUEVA } from "../lib/contacto.js";
 import { SiteHeader, SiteFooter } from "../components/SiteChrome.jsx";
 import { ToastProvider, useCopiar } from "../components/Toast.jsx";
 import Reveal from "../components/Reveal.jsx";
+import DemoCalculo from "../components/DemoCalculo.jsx";
 import CountUp from "../components/react-bits/CountUp/CountUp.jsx";
 import { ScrollVelocity } from "../components/react-bits/ScrollVelocity/ScrollVelocity.jsx";
 import { reducirMovimiento } from "../lib/util.js";
@@ -271,6 +272,11 @@ export default function Landing() {
               </Reveal>
             </div>
           </section>
+
+          {/* ═════════ PROBALO ACÁ ═════════ */}
+          <Reveal>
+            <DemoCalculo />
+          </Reveal>
 
           {/* ═════════ SERVICIO GRATUITO ═════════ */}
           <section className="sec alt" id="gratis" aria-labelledby="h-gratis">
