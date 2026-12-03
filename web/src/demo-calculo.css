@@ -1,0 +1,51 @@
+/*
+ * Hornalla — demo de la calculadora en la portada («Probalo acá», DemoCalculo.jsx).
+ * Usa los tokens de estilo.css y las clases de sitio.css (.sec, .panel, .btn, .eyebrow, .panel-head);
+ * no modifica ninguno de esos archivos. Claro siempre, como el resto del sitio público.
+ */
+
+.demo-grid { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 900px) { .demo-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: var(--s5); } }
+
+/* Contadores: etiqueta a la izquierda, − / + a la derecha; en pantallas chicas se apilan solos. */
+.demo-contador { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); padding: var(--s4) 0; border-bottom: 1px solid var(--ps-line); }
+.demo-contador:last-of-type { border-bottom: 0; padding-bottom: 0; }
+.demo-contador-l { display: grid; gap: 2px; flex: 1 1 140px; min-width: 0; }
+.demo-contador-l label { font-weight: 600; font-size: 1.0625rem; letter-spacing: -.01em; color: var(--ps-text); }
+.demo-hint { color: var(--ps-muted); font-size: .8125rem; }
+
+.demo-stepper { display: inline-flex; align-items: center; flex: none; border: 1px solid var(--ps-line); border-radius: 999px; background: var(--blanco); }
+.demo-stepper button {
+  appearance: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: var(--ps-text); font: inherit; font-size: 1.25rem; line-height: 1; cursor: pointer;
+  transition: background-color var(--t-fast);
+}
+.demo-stepper button:hover { background: #f2f2ec; }
+.demo-stepper input {
+  width: 56px; min-width: 0; padding: 0; border: 0; background: transparent; text-align: center;
+  font: inherit; font-weight: 600; font-size: 1rem; color: var(--ps-text); font-variant-numeric: tabular-nums;
+}
+.demo-stepper button:focus-visible, .demo-stepper input:focus-visible { outline: 2px solid var(--fuego); outline-offset: -2px; border-radius: 10px; }
+
+/* Resultado (panel oscuro): números grandes y claros. */
+.demo-resultado { display: flex; flex-direction: column; gap: var(--s2); }
+.demo-l { font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--tinta-suave); }
+.demo-sub + .demo-l { margin-top: var(--s3); }
+.demo-num {
+  font-size: clamp(2rem, 5.4vw, 3.25rem); font-weight: 700; letter-spacing: -.03em; line-height: 1.05;
+  color: #fff; font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+.demo-num.chico { font-size: clamp(1.5rem, 3.4vw, 2.1rem); color: var(--fuego); }
+.demo-sub { color: var(--tinta-suave); font-size: .875rem; }
+.demo-vacio { color: var(--tinta-suave); font-size: 1rem; line-height: 1.6; }
+.demo-cta { margin-top: var(--s4); align-self: flex-start; max-width: 100%; }
+/* En celular el botón ocupa el ancho del panel y puede partir el texto: nunca desborda a 360 px. */
+@media (max-width: 599px) { .demo-cta { align-self: stretch; justify-content: center; white-space: normal; text-align: center; padding: 14px 20px; } }
+
+/* Transición corta de las cifras cuando cambian (se apaga con prefers-reduced-motion). */
+.demo-num.anima { animation: demo-cifra var(--t-slow) var(--ease) both; }
+@keyframes demo-cifra { from { opacity: .25; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .demo-num.anima { animation: none; } }
+
+.demo-nota { margin-top: var(--s4); color: var(--ps-muted); font-size: .8125rem; line-height: 1.55; }
+.demo-fuente { margin-top: var(--s5); max-width: 820px; color: var(--ps-muted); font-size: .8125rem; line-height: 1.6; }
