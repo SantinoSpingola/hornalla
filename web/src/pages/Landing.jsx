@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { lazy, Suspense, useEffect, useRef } from "react";
 import { DATA as D, Formato as F } from "../lib/globals.js";
 import { HREF_ALTA, MENSAJE_ALTA, ATRIBUTOS_NUEVA } from "../lib/contacto.js";
 import { SiteHeader, SiteFooter } from "../components/SiteChrome.jsx";
@@ -7,6 +7,7 @@ import Reveal from "../components/Reveal.jsx";
 import CountUp from "../components/react-bits/CountUp/CountUp.jsx";
 import { ScrollVelocity } from "../components/react-bits/ScrollVelocity/ScrollVelocity.jsx";
 import { reducirMovimiento } from "../lib/util.js";
+import { useInclinacion, useProgresoLectura, useAlEntrar } from "../lib/movimiento.js";
 
 /* ───────── cifras con datos del INDEC (segundo plano: se citan, no encabezan) ───────── */
 const LAST = D.periodos.length - 1;
@@ -47,6 +48,13 @@ function Fogata() {
       )}
     </div>
   );
+}
+
+/* Las brasas (WebGL) se bajan aparte y solo si el dispositivo y la persona lo permiten. */
+const Brasas = lazy(() => import("../components/Brasas.jsx"));
+function quiereBrasas() {
+  const c = navigator.connection;
+  return !(reducirMovimiento() || c?.saveData || ["slow-2g", "2g", "3g"].includes(c?.effectiveType));
 }
 
 /** La marca gigante entra letra por letra desde abajo de su máscara. */
@@ -162,8 +170,12 @@ function BotonesAlta() {
 
 export default function Landing() {
   const refHero = useHeroZoom();
+  const refProgreso = useProgresoLectura();
+  const [refPasos, pasosOn] = useAlEntrar(0.4);
+  useInclinacion(".srv, .ayuda");
   return (
     <ToastProvider>
+      <div className="progreso" ref={refProgreso} aria-hidden="true" />
       <a className="skip" href="#principal">Saltar al contenido</a>
       <div className="pagina">
         <SiteHeader />
@@ -174,6 +186,7 @@ export default function Landing() {
             <div className="hero-contenido">
               <Marca />
               <div className="fogata-zona">
+                {quiereBrasas() && <div className="brasas-zona"><Suspense fallback={null}><Brasas cantidad={window.matchMedia("(pointer: coarse)").matches ? 50 : 110} /></Suspense></div>}
                 <Fogata />
               </div>
             </div>
@@ -262,7 +275,7 @@ export default function Landing() {
             <div className="sec-in">
               <Reveal className="panel-head"><p className="eyebrow">Cómo empieza</p><h2 id="h-como">De cargar a tu grupo a pedir ayuda, en cuatro pasos.</h2></Reveal>
               <Reveal>
-                <ol className="steps-h">
+                <ol className={"steps-h" + (pasosOn ? " is-on" : "")} ref={refPasos}>
                   <li><h3>Anotá lo que tienen</h3><p>Compras, donaciones y consumos en la despensa. Siempre sabés qué hay.</p></li>
                   <li><h3>Cargá lo que cocinan</h3><p>Tus recetas se ajustan a las personas, descuentan de la despensa y arman la lista de compras.</p></li>
                   <li><h3>Llevá las cuentas</h3><p>Presupuesto y raciones del mes, con lo que de verdad entra y sale. Sin nombres de personas.</p></li>

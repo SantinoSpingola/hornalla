@@ -92,3 +92,13 @@ body:has(.aviso-offline) .instalar-app { bottom: calc(52px + env(safe-area-inset
 @media (max-width: 959px) {
   body:has(.sidebar) .instalar-app { bottom: calc(var(--nav-h) + 12px + env(safe-area-inset-bottom)); }
 }
+
+/* Transición suave entre páginas (navegadores que la soportan; el resto navega como siempre). La cabecera pública queda quieta. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .site-header { view-transition-name: cabecera; }
+  ::view-transition-old(root) { animation: vt-sale .18s ease both; }
+  ::view-transition-new(root) { animation: vt-entra .28s ease both; }
+  @keyframes vt-sale { to { opacity: 0; } }
+  @keyframes vt-entra { from { opacity: 0; } }
+}

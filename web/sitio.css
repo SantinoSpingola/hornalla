@@ -201,6 +201,11 @@ body.sitio .btn-ghost:hover { border-color: currentColor; }
 @keyframes flota { from { transform: translateY(-8px) rotate(-.6deg); } to { transform: translateY(10px) rotate(.6deg); } }
 @keyframes halo { from { opacity: .55; transform: translate(-50%, -50%) scale(.94); } to { opacity: 1; transform: translate(-50%, -50%) scale(1.06); } }
 @media (prefers-reduced-motion: reduce) { .fogata-halo, .fogata { animation: none; } }
+/* Brasas WebGL: un lienzo transparente sobre la fogata, sin capturar clics (ver components/Brasas.jsx) */
+.brasas-zona { position: absolute; left: 50%; bottom: 22%; width: min(64vw, 600px); height: min(80vw, 720px); transform: translateX(-50%); z-index: 3; pointer-events: none; }
+.brasas { position: absolute; inset: 0; animation: brasas-entran 1.6s ease .4s both; }
+.brasas canvas { display: block; width: 100%; height: 100%; }
+@keyframes brasas-entran { from { opacity: 0; } to { opacity: 1; } }
 /* En el celular la fogata va debajo de la marca, sin tapar las letras */
 @media (max-width: 599px) { .fogata-zona { margin-top: var(--s4); } }
 
@@ -512,4 +517,36 @@ body.sitio .pagina-simple a { color: var(--tinta); }
 @media print {
   body.sitio { background: #fff; }
   .pagina { margin: 0; max-width: none; border-radius: 0; box-shadow: none; overflow: visible; }
+}
+
+/* ───────── Movimiento: barra de lectura, inclinación 3D y pasos (ver lib/movimiento.js) ───────── */
+.progreso { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 80; pointer-events: none; background: var(--fuego); transform: scaleX(var(--progreso, 0)); transform-origin: 0 50%; }
+
+/* Inclinación: la tarjeta gira hacia el puntero (propiedad `rotate`, no pisa los transform de hover) y un brillo la sigue */
+.grid-srv, .grid-ayuda { perspective: 1100px; }
+.srv, .ayuda { position: relative; }
+.srv.tilt-on, .ayuda.tilt-on { rotate: var(--tilt); transition-property: rotate, background-color, transform, opacity, filter; transition-duration: .12s, var(--t), var(--t), var(--t), var(--t); }
+.srv::after, .ayuda::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .25s ease;
+  background: radial-gradient(260px circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, .10), transparent 65%);
+}
+.ayuda::after { background: radial-gradient(260px circle at var(--gx, 50%) var(--gy, 50%), rgba(236, 106, 61, .13), transparent 65%); }
+.srv.tilt-on::after, .ayuda.tilt-on::after { opacity: 1; }
+
+/* «Cómo empieza»: al entrar en pantalla, una línea se dibuja y los números se encienden uno tras otro */
+.steps-h { position: relative; }
+.steps-h li::before { transition: background-color .5s var(--ease), color .5s var(--ease), transform .5s var(--ease); transition-delay: calc(var(--k, 0) * 220ms); }
+.steps-h li:nth-child(1) { --k: 0; } .steps-h li:nth-child(2) { --k: 1; } .steps-h li:nth-child(3) { --k: 2; } .steps-h li:nth-child(4) { --k: 3; }
+.steps-h.is-on li::before { background: var(--fuego); color: var(--sobre-fuego); transform: scale(1.08); }
+@media (min-width: 1000px) {
+  .steps-h::before {
+    content: ""; position: absolute; z-index: 0; top: calc(var(--s5) + 17px); left: 12%; right: 12%; height: 2px; background: var(--fuego); opacity: .5;
+    transform: scaleX(0); transform-origin: 0 50%; transition: transform 1.1s var(--ease) .1s;
+  }
+  .steps-h.is-on::before { transform: scaleX(1); }
+  .steps-h li { position: relative; z-index: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .steps-h li::before, .steps-h::before { transition: none; }
+  .progreso { display: none; }
 }
