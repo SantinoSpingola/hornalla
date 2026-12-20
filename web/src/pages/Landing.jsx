@@ -53,6 +53,20 @@ function Fogata() {
 
 /* Las brasas (WebGL) se bajan aparte y solo si el dispositivo y la persona lo permiten. */
 const Brasas = lazy(() => import("../components/Brasas.jsx"));
+
+/** Celular con el tramo del video donde Santino muestra las herramientas. No se baja nada hasta tocar reproducir. */
+function VideoCelu() {
+  return (
+    <figure className="video-celu">
+      <div className="video-celu-marco">
+        <video src="/video/hornalla-herramientas.mp4" poster="/video/hornalla-herramientas-poster.webp" width="540" height="960"
+          controls playsInline preload="none" disablePictureInPicture
+          aria-label="Video de 50 segundos: Santino muestra las herramientas de Hornalla. Tiene subtítulos incorporados." />
+      </div>
+      <figcaption>Las herramientas, contadas por mí. 50 segundos, con subtítulos.</figcaption>
+    </figure>
+  );
+}
 function quiereBrasas() {
   const c = navigator.connection;
   return !(reducirMovimiento() || c?.saveData || ["slow-2g", "2g", "3g"].includes(c?.effectiveType));
@@ -241,7 +255,9 @@ export default function Landing() {
                   <p className="big">Me llamo Santino Spingola y hago Hornalla por mi cuenta, de forma independiente y gratuita.</p>
                   <p>Creo que la tecnología puede ayudar a las organizaciones a dedicar menos tiempo a tareas repetitivas y más tiempo a la gente.</p>
                   <p>Eso es lo que más me llama de esto: <strong>que las cuentas no le quiten tiempo a la comida</strong>. Quiero ayudar de la forma más concreta que sé, que es hacer herramientas que funcionen, se puedan comprobar y respeten a las personas.</p>
-                  <p>No soy un organismo del Estado ni estoy afiliado al INDEC: uso los datos abiertos que el INDEC publica en su API y los traduzco en algo que sirva el lunes a la mañana. No cobro, no vendo publicidad ni pido datos personales. Y no soy quien da de comer: eso lo hacen cada día las organizaciones. Yo les ahorro cuentas. Cuando toca pedir ayuda, preparo un texto con tus números. Si querés, podés copiarlo en una IA externa para que te ayude a redactar un borrador; lo revisás y lo firmás vos. Hornalla no envía nada.</p>
+                  <p>No soy un organismo del Estado ni estoy afiliado al INDEC: uso los datos abiertos que el INDEC publica en su API y los traduzco en algo que sirva el lunes a la mañana. No cobro, no vendo publicidad ni pido datos personales.</p>
+                  <p>Tampoco soy quien da de comer: eso lo hacen las organizaciones, todos los días. Mi parte es sacarles de encima el trabajo de escritorio (la despensa, las recetas, las cuentas del mes) para que les quede más tiempo para la gente. Y cuando necesitan pedir ayuda, Hornalla les arma un texto con sus números, listo para compartir. <strong>Nada sale solo: lo envían ellas, si quieren y como quieren.</strong></p>
+                  <VideoCelu />
                 </Reveal>
                 <Reveal delay={1}>
                   <p className="eyebrow" style={{ marginBottom: "var(--s3)" }}>Cómo trabajo</p>

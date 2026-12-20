@@ -355,6 +355,14 @@ body.sitio .eyebrow { font-size: .75rem; font-weight: 600; letter-spacing: .08em
 .prose p.big { color: var(--ps-text); font-size: clamp(1.25rem, 2.4vw, 1.5rem); line-height: 1.4; letter-spacing: -.015em; font-weight: 500; }
 .prose strong { color: var(--ps-text); font-weight: 600; }
 
+/* Celular con el video de las herramientas (sección «Quién soy») */
+.video-celu { margin: var(--s6) 0 0; display: grid; justify-items: start; gap: var(--s3); }
+.video-celu-marco { width: min(280px, 72vw); aspect-ratio: 9 / 16; padding: 10px; border-radius: 42px; background: #0c0c0b;
+  box-shadow: 0 0 0 1px #2a2925, 0 24px 60px rgba(23, 21, 15, .22); }
+.video-celu-marco video { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 32px; background: #17150f; }
+.video-celu figcaption { color: var(--ps-muted); font-size: .875rem; }
+@media (max-width: 899px) { .video-celu { justify-items: center; text-align: center; } }
+
 .split { display: grid; gap: var(--s7); align-items: start; }
 @media (min-width: 900px) { .split { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--s8); } }
 
