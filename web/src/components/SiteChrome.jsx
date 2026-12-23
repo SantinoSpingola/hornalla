@@ -67,7 +67,7 @@ export function SiteFooter() {
         </div>
         <div className="legal">
           <p>Hornalla es un proyecto independiente y gratuito: no es oficial ni está afiliado al INDEC ni a ningún organismo. Fuente de los datos: INDEC, API de datos abiertos.</p>
-          <p>Sin cookies, sin analíticas y sin publicidad. Las tipografías se cargan desde Google Fonts y el mapa desde OpenStreetMap, que pueden ver la dirección IP de quien visita.</p>
+          <p>Sin cookies, sin analíticas y sin publicidad. El mapa se carga desde OpenStreetMap, que puede ver la dirección IP de quien lo abre.</p>
         </div>
       </div>
     </footer>

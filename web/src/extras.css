@@ -22,27 +22,11 @@
   .reveal { opacity: 1 !important; transform: none !important; filter: none !important; }
 }
 
-/* Titulares: SplitText arma sus propias cajas por palabra */
-.hero h1 .split-parent,
-.panel-head h2 .split-parent,
-h2 .split-parent { display: inline; }
-
 /* ───────── Logo ───────── */
 .logo .logo-img { width: auto; height: 34px; display: block; flex: none; }
 .side-brand .logo .logo-img { height: 38px; }
 .site-footer .logo .logo-img { height: 38px; }
 .logo { gap: 12px; }
-
-/* ───────── Cinta en movimiento (ScrollVelocity) ───────── */
-.cinta .parallax { display: block; }
-.cinta .scroller {
-  font-family: inherit;
-  font-size: .9375rem;
-  font-weight: 600;
-  line-height: 1.4;
-  letter-spacing: .12em;
-  text-align: left;
-}
 
 /* ───────── Instalar la app y aviso sin conexión ───────── */
 .instalar-app {

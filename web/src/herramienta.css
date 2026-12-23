@@ -77,7 +77,8 @@ body.con-nav .side-list { display: grid; grid-template-columns: repeat(6, minmax
 }
 /* Escritorio: ítems redondeados y marcador naranja a la izquierda */
 @media (min-width: 960px) {
-  body.con-nav .nav-item { border-radius: var(--radio-in); margin: 1px 8px; }
+  body.con-nav .side-list { grid-template-columns: minmax(0, 1fr); } /* una por fila, con su nombre (las 6 columnas son del celular) */
+  body.con-nav .nav-item { width: auto; border-radius: var(--radio-in); margin: 1px 8px; }
   body.con-nav .nav-item::before { left: 0; right: auto; top: 8px; bottom: 8px; width: 3px; height: auto; transform: scaleY(0); }
   body.con-nav .nav-item[aria-selected="true"]::before,
   body.con-nav .nav-item[aria-current="page"]::before { transform: scaleY(1); }

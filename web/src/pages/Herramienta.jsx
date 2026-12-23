@@ -1299,7 +1299,7 @@ function App() {
 
           <footer className="footer">
             <p>Hornalla · Edición <span className="edicion">{EDICION}</span> · Datos del INDEC generados el <span>{generado}</span></p>
-            <p>Proyecto independiente y gratuito: no es oficial ni está afiliado al INDEC ni a ningún organismo. Sin cookies, sin analíticas y sin publicidad. Las tipografías se cargan desde Google Fonts.</p>
+            <p>Proyecto independiente y gratuito: no es oficial ni está afiliado al INDEC ni a ningún organismo. Sin cookies, sin analíticas y sin publicidad.</p>
             <p><a href="instructivo.html">Instructivo para imprimir</a></p>
             {CONTACTO && <p>Contacto: <a href={"mailto:" + CONTACTO}>{CONTACTO}</a></p>}
           </footer>
